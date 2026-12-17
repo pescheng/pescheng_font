@@ -1,0 +1,39 @@
+# Push this folder to GitHub: every push runs the tests, and a tag like v2.0.0
+# (or "Run workflow") builds KurdiFont.exe for Windows and an app for macOS.
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+  build:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pyinstaller
+      - run: >
+          pyinstaller --noconfirm --onefile --windowed --name PeschengFont
+          --collect-all fontTools --collect-all uharfbuzz --collect-all pathops
+          --collect-all ttfautohint --exclude-module pkg_resources --add-data kurdifont/ui.html:kurdifont kurdifont_gui.py
+      - run: >
+          pyinstaller --noconfirm --onefile --console --name pescheng-cli
+          --collect-all fontTools --collect-all uharfbuzz --collect-all pathops
+          --collect-all ttfautohint --exclude-module pkg_resources kurdifont_cli.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PeschengFont-${{ matrix.os }}
+          path: dist/*
