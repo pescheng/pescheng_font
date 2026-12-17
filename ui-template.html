@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pescheng Font — گۆڕینی فۆنت بۆ کوردی</title>
+<meta name="claude:search" content="Pescheng Font: a dark crimson font-converter app that turns an Arabic or Persian font into a Kurdish font, adding ڕ ڵ ۆ ێ ە ی ک گ ھ پ چ ژ ڤ in the font's own style. A sidebar app with a drop zone, live before/after cards rendered in the real fonts, a settings panel, export to TTF, OTF and WOFF2, a glyph table and a session history. It also converts old Ali-K, Ali-Web and Dylan Kurdish text and Word documents to Unicode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Vazirmatn:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0609;--pan:rgba(28,14,20,.78);--pan2:#1a0f14;--line:rgba(255,255,255,.075);--ink:#f7eff2;--mute:#ab979f;--dim:#6d5a62;--cr:#d81b55;--cr2:#ff3d78;--pink:#f7b4c7;--grad:linear-gradient(135deg,#ff3d78 0%,#c8164b 55%,#8f0d33 100%);--ui:Vazirmatn,"Noto Sans Arabic",system-ui,sans-serif;--spec:"Noto Naskh Arabic",serif;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 15px/1.6 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh;
+background:radial-gradient(900px 600px at 105% -10%,rgba(216,27,85,.38),transparent 60%),radial-gradient(800px 700px at -10% 110%,rgba(216,27,85,.30),transparent 60%),var(--bg)}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cr2);outline-offset:3px}
+.hide{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.5 3 8 7 9.5 4-1.5 7-5 7-9.5V6l-7-3z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6l-1 7.5 8-10.5h-6L13 3z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+</svg>
+
+<style>
+.app{max-width:1640px;margin:22px auto;min-height:calc(100vh - 44px);border-radius:28px;border:1px solid rgba(216,27,85,.28);background:rgba(13,7,10,.72);box-shadow:0 40px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);display:grid;grid-template-columns:262px minmax(0,1fr) 340px;overflow:hidden;position:relative;isolation:isolate}
+.app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+ linear-gradient(118deg,transparent 0 62%,rgba(216,27,85,.10) 62% 63%,transparent 63%),
+ linear-gradient(118deg,transparent 0 70%,rgba(216,27,85,.07) 70% 72%,transparent 72%),
+ radial-gradient(600px 400px at 30% 40%,rgba(216,27,85,.08),transparent 70%)}
+@media(max-width:1240px){.app{grid-template-columns:240px minmax(0,1fr)}.side2{grid-column:2}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);margin:0;border-radius:0;border:0}.side2{grid-column:1}}
+/* sidebar */
+.side{border-inline-end:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:22px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 40%),radial-gradient(400px 500px at 120% 110%,rgba(216,27,85,.25),transparent 60%)}
+.logo{display:flex;align-items:center;gap:12px;padding:0 8px 22px;border-bottom:1px solid var(--line);direction:ltr;justify-content:flex-end}
+.logo svg{width:46px;height:46px;flex:none}
+.logo b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.logo b span{color:var(--cr2)}
+.logo small{display:block;font-size:12px;color:var(--mute)}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{display:flex;align-items:center;gap:14px;border:0;background:transparent;color:var(--ink);padding:13px 16px;border-radius:14px;font-size:15px;font-weight:500;text-align:start;transition:background .15s}
+.nav button svg{color:var(--mute)}
+.nav button:hover{background:rgba(255,255,255,.04)}
+.nav button[aria-current=page]{background:var(--grad);box-shadow:0 10px 30px rgba(216,27,85,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.nav button[aria-current=page] svg{color:#fff}
+.nav .count{margin-inline-start:auto;font-size:11px;background:rgba(255,255,255,.12);border-radius:999px;padding:1px 8px}
+.sig{margin-top:auto;direction:ltr;text-align:left;padding:0 8px;display:flex;gap:12px;align-items:center}
+.sig i{width:2px;height:34px;background:var(--cr);transform:skewX(-20deg);display:block}
+.sig b{display:block;font-size:13px;font-weight:600;letter-spacing:.16em}
+.sig small{display:block;font-size:10px;letter-spacing:.28em;color:var(--mute)}
+@media(max-width:860px){
+ .side{border:0;border-bottom:1px solid var(--line);padding:14px 14px 10px;gap:10px;position:sticky;top:0;z-index:5;background:rgba(13,7,10,.92);backdrop-filter:blur(10px)}
+ .logo{padding:0;border:0;justify-content:center}.logo svg{width:34px;height:34px}.logo b{font-size:18px}.logo small{display:none}
+ .nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+ .nav button{flex:none;padding:9px 12px;font-size:13px;gap:8px}
+ .sig{display:none}}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="logo" aria-label="Pescheng Font">
+    <div><b>Pescheng <span>Font</span></b><small>Kurdish font converter</small></div>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3d78"/><stop offset="1" stop-color="#9a0e37"/></linearGradient></defs>
+      <path d="M12 42V8h14c8 0 13 4.6 13 11.3S34 30.5 26 30.5h-6" fill="none" stroke="url(#lg)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 42l3.4-7.2h-6.8z" fill="#fff"/><circle cx="12" cy="31.6" r="1.6" fill="#0d070a"/></svg>
+  </div>
+  <nav class="nav" aria-label="بەشەکان">
+    <button type="button" data-v="v-convert" aria-current="page"><svg class="i"><use href="#i-home"/></svg>گۆڕینی فۆنت</button>
+    <button type="button" data-v="v-fonts"><svg class="i"><use href="#i-layers"/></svg>فۆنتەکانم<span class="count hide" id="nfonts">0</span></button>
+    <button type="button" data-v="v-tools"><svg class="i"><use href="#i-grid"/></svg>ئامرازەکان</button>
+    <button type="button" data-v="v-about"><svg class="i"><use href="#i-info"/></svg>دەربارە</button>
+  </nav>
+  <div class="sig"><i></i><div><b>PESHANG OMER</b><small>GRAPHIC DESIGNER</small></div></div>
+</aside>
+
+<style>
+.main{padding:34px 30px 30px;display:flex;flex-direction:column;gap:20px;position:relative}
+.view{display:none}.view.on{display:flex;flex-direction:column;gap:20px}
+.head{position:relative;padding-inline-end:180px;min-height:132px}
+.head h1{font-size:clamp(30px,3.6vw,54px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.head h1 .sl{color:var(--cr);font-weight:300;margin-inline-start:.2em}
+.head h1 .p{color:var(--pink)}.head h1 .c{color:var(--cr2)}
+.head p{color:var(--mute);margin-top:10px;max-width:60ch}
+.deco{position:absolute;inset-inline-end:0;top:-14px;font:400 150px/1 var(--spec);background:linear-gradient(160deg,#ff5d8c 10%,#a3103d 70%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(216,27,85,.35));pointer-events:none;user-select:none;white-space:nowrap}
+@media(max-width:700px){.head{padding-inline-end:0;min-height:0}.deco{position:static;font-size:84px;margin-top:6px}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+/* drop */
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:1.5px dashed rgba(255,255,255,.16);border-radius:16px;padding:26px 16px 22px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--cr2);background:rgba(216,27,85,.06)}
+.drop input{display:none}
+.upb{width:60px;height:60px;border-radius:16px;background:var(--grad);display:grid;place-items:center;box-shadow:0 12px 28px rgba(216,27,85,.45),inset 0 1px 0 rgba(255,255,255,.25);margin-bottom:6px}
+.upb svg{width:28px;height:28px;stroke-width:2.4;color:#fff}
+.drop strong{font-size:18px;font-weight:700}
+.drop small{color:var(--mute)}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.chip{font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);direction:ltr}
+/* loaded file */
+.file{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.file .aa{width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;font:400 30px/1 var(--spec);flex:none}
+.file .meta{flex:1}
+.file b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--mute)}
+.tag.cr{background:rgba(216,27,85,.18);color:var(--pink)}
+.ghost{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:12px;padding:0 16px;height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.ghost:hover{border-color:rgba(255,255,255,.2)}
+</style>
+<main class="main">
+<section class="view on" id="v-convert">
+  <header class="head">
+    <h1>گۆڕینی <span class="p">فۆنت</span> <span class="c">بۆ کوردی</span><span class="sl">/</span></h1>
+    <p>فۆنتە عەرەبی و فارسییەکان بکە بە وەشانی کوردی، بە هەمان ستایل و کوالیتی. پیتە کوردییەکان لە پیتەکانی خودی فۆنتەکە دروست دەکرێن.</p>
+    <div class="deco" id="deco" aria-hidden="true">Aa</div>
+  </header>
+
+  <div class="card" id="stage">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".ttf,.otf,.woff,.woff2" multiple>
+      <span class="upb"><svg class="i"><use href="#i-up"/></svg></span>
+      <strong>فۆنتەکەت لێرە دابنێ</strong>
+      <small>یان کرتە بکە بۆ هەڵبژاردنی فایل — دەتوانیت چەند فۆنتێک پێکەوە دابنێیت</small>
+      <span class="chips"><span class="chip">.TTF</span><span class="chip">.OTF</span><span class="chip">.WOFF</span><span class="chip">.WOFF2</span></span>
+    </label>
+    <div class="file hide" id="filecard">
+      <div class="aa" id="faa">Aa</div>
+      <div class="meta"><b id="fname"></b><div class="tags" id="ftags"></div></div>
+      <label class="ghost" for="file">گۆڕینی فایل</label>
+    </div>
+
+<style>
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);align-items:center;gap:0;margin-top:16px}
+.side-card{border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;background:rgba(255,255,255,.02);min-height:190px;display:flex;flex-direction:column;gap:10px;position:relative}
+.side-card.after{border-color:rgba(255,61,120,.55);background:linear-gradient(160deg,rgba(216,27,85,.16),rgba(216,27,85,.03) 60%);box-shadow:0 0 0 1px rgba(255,61,120,.12),0 18px 40px rgba(216,27,85,.18)}
+.badge{align-self:flex-start;font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);display:inline-flex;align-items:center;gap:6px}
+.after .badge{background:var(--grad);box-shadow:0 6px 16px rgba(216,27,85,.4)}
+.badge svg{width:14px;height:14px;stroke-width:2.6}
+.sample{font:400 clamp(30px,3vw,46px)/1.55 var(--spec);outline:none;overflow-wrap:anywhere;text-align:center;caret-color:var(--cr2)}
+.abc{font:400 19px/1.9 var(--spec);text-align:center;color:var(--mute);word-spacing:.25em;overflow-wrap:anywhere}
+.abc .k{color:var(--cr2)}
+.go-arrow{width:46px;height:46px;border-radius:50%;background:var(--grad);display:grid;place-items:center;justify-self:center;box-shadow:0 10px 24px rgba(216,27,85,.5);z-index:1;margin:0 -12px}
+.go-arrow svg{color:#fff;transform:scaleX(-1)}
+.miss{font-size:12px;color:var(--mute);text-align:center}
+.miss b{color:var(--pink);font-weight:600}
+@media(max-width:720px){.cmp{grid-template-columns:minmax(0,1fr)}.go-arrow{margin:-12px auto;transform:rotate(90deg)}}
+/* actions */
+.acts{display:grid;grid-template-columns:auto minmax(0,1fr) 56px;gap:12px;margin-top:16px;align-items:stretch}
+.export{position:relative}
+.exp-btn{height:58px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:600;white-space:nowrap}
+.exp-btn:disabled,.run:disabled{opacity:.4;cursor:default}
+.menu{position:absolute;bottom:calc(100% + 8px);inset-inline-start:0;min-width:230px;background:#1d1117;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 20px 50px #000a;z-index:6}
+.menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;border:0;background:none;padding:10px 12px;border-radius:10px;text-align:start}
+.menu button:hover{background:rgba(255,255,255,.06)}
+.menu small{color:var(--mute);direction:ltr}
+.run{height:58px;border:0;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 14px 34px rgba(216,27,85,.45),inset 0 1px 0 rgba(255,255,255,.2);position:relative;overflow:hidden}
+.run svg{width:22px;height:22px}
+.run.busy svg{animation:spin 1s linear infinite}
+.run.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:sweep 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}@keyframes sweep{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.more{height:58px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center;position:relative}
+.more .menu{inset-inline-start:auto;inset-inline-end:0}
+.st{font-size:13px;color:var(--mute);margin-top:12px;min-height:1.6em}
+.st.bad{color:#ff8fa8}.st.ok{color:var(--pink)}
+@media(max-width:560px){.acts{grid-template-columns:minmax(0,1fr) 56px}.export{grid-column:1/-1;order:3}.exp-btn{width:100%;justify-content:center}}
+</style>
+    <div class="cmp">
+      <div class="side-card">
+        <span class="badge">پێش گۆڕین</span>
+        <div class="sample" id="s-before" lang="ckb"></div>
+        <div class="abc" id="abc-before"></div>
+        <div class="miss" id="miss"></div>
+      </div>
+      <div class="go-arrow" aria-hidden="true"><svg class="i"><use href="#i-arrow"/></svg></div>
+      <div class="side-card after">
+        <span class="badge"><svg class="i"><use href="#i-check"/></svg>دوای گۆڕین (کوردی)</span>
+        <div class="sample" id="s-after" contenteditable="plaintext-only" spellcheck="false" lang="ckb" aria-label="دەقی نموونە — دەستکاری بکە">ڕۆژێکی خۆش</div>
+        <div class="abc" id="abc-after" lang="ckb"></div>
+      </div>
+    </div>
+
+    <div class="acts">
+      <div class="export">
+        <button type="button" class="exp-btn" id="exp" disabled><svg class="i"><use href="#i-down"/></svg>هەناردەکردنی فۆنت <span class="tag" id="expfmt">TTF</span></button>
+      </div>
+      <button type="button" class="run" id="go" disabled><svg class="i"><use href="#i-sync"/></svg><span id="golabel">گۆڕینی فۆنت بۆ کوردی</span></button>
+      <div class="more"><button type="button" class="more" id="morebtn" style="width:100%;border:0;background:none" aria-label="زیاتر" aria-haspopup="menu"><svg class="i"><use href="#i-more"/></svg></button>
+        <div class="menu hide" id="moremenu" role="menu">
+          <div id="m-files"></div>
+          <button type="button" id="m-css">کۆپیکردنی CSS<small>@font-face</small></button>
+          <button type="button" id="m-rep">ڕاپۆرتی ورد</button>
+          <button type="button" id="m-reset">دەستپێکردنەوە</button>
+        </div></div>
+    </div>
+    <div class="st" id="st" aria-live="polite">فۆنتێکی عەرەبی یان فارسی دابنێ.</div>
+  </div>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px 8px}
+.feat div{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:4px 10px;border-inline-start:1px solid var(--line)}
+.feat div:first-child{border:0}
+.feat svg{color:var(--cr2);width:26px;height:26px}
+.feat .kk{font:600 26px/1 var(--spec);color:var(--cr2);height:26px}
+.feat b{font-size:14px;font-weight:600}
+.feat small{font-size:12px;color:var(--mute);min-height:1.5em}
+@media(max-width:720px){.feat{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.feat div:nth-child(3){border:0}}
+/* glyphs */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-h h2{font-size:18px;font-weight:700}
+.sec-h span{font-size:12px;color:var(--mute)}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.g{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);display:grid;place-items:center;font:400 34px/1 var(--spec);padding:0;transition:border-color .15s,background .15s}
+.g:hover{border-color:rgba(255,255,255,.2)}
+.g[aria-pressed=true]{border-color:var(--cr2);background:rgba(216,27,85,.14)}
+.g small{position:absolute;bottom:6px;inset-inline-end:8px;font:400 9px/1 var(--ui);color:var(--dim);direction:ltr}
+.g i{position:absolute;top:8px;inset-inline-start:8px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12)}
+.g.added i{background:var(--cr2);box-shadow:0 0 8px var(--cr2)}
+.g.exists i{background:var(--mute)}
+.g.failed i{background:#ffb02e}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:6px}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.forms div{border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);text-align:center;padding:4px 0 10px}
+.forms b{display:block;font:400 clamp(40px,5vw,64px)/1.6 var(--spec)}
+.forms span{font:400 12px/1.4 var(--ui);color:var(--mute)}
+.wf{margin-top:18px}
+.wf div{display:flex;align-items:baseline;gap:14px;border-top:1px solid var(--line);padding:6px 0}
+.wf span{flex:none;width:24px;font-size:10px;color:var(--dim);direction:ltr}
+.wf p{font-family:var(--spec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:2.1}
+details.rep summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.rep .lic{font-size:13px;margin:8px 0;color:var(--pink)}
+.rep .lic.bad{color:#ffb02e}
+.rep ul{margin:0;padding-inline-start:18px;font-size:13px;color:var(--mute)}
+.rep li{margin:4px 0;overflow-wrap:anywhere}
+</style>
+  <div class="card feat" id="feat">
+    <div><span class="kk">ڕ</span><b>گونجاو بۆ کوردی</b><small id="f1">١٣ پیتی کوردی</small></div>
+    <div><svg class="i"><use href="#i-layers"/></svg><b>فۆرماتە جیاوازەکان</b><small id="f2">TTF · OTF · WOFF2</small></div>
+    <div><svg class="i"><use href="#i-shield"/></svg><b>پاراستنی کوالیتی</b><small id="f3">عەرەبی دەستی لێ نادرێت</small></div>
+    <div><svg class="i"><use href="#i-bolt"/></svg><b>خێرا و کارامە</b><small id="f4">لەناو ئامێرەکەتدا</small></div>
+  </div>
+
+  <div class="card" id="gcard">
+    <div class="sec-h"><h2>پیتە کوردییەکان</h2><span id="gcap">کرتە لە پیتێک بکە بۆ بینینی شێوەکانی</span></div>
+    <div class="glyphs" id="glyphs"></div>
+    <div class="legend"><span><i style="background:var(--cr2)"></i>زیادکرا</span><span><i style="background:var(--mute)"></i>پێشتر هەبوو</span><span><i style="background:#ffb02e"></i>سەرنەکەوت</span></div>
+    <div class="forms" id="forms"></div>
+    <div class="wf" id="wf"></div>
+  </div>
+  <details class="card rep hide" id="rep"><summary>ڕاپۆرتی ورد</summary><p class="lic" id="lic"></p><ul id="notes"></ul></details>
+</section>
+
+<style>
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
+.hist{display:flex;flex-direction:column;gap:10px}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.hrow .aa{width:54px;height:54px;border-radius:14px;background:rgba(216,27,85,.14);display:grid;place-items:center;font:400 26px/1 var(--spec);flex:none}
+.hrow .meta{flex:1}
+.hrow b{display:block;font-weight:700}
+.hrow small{color:var(--mute);font-size:12px}
+.hrow .btns{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:0;border-radius:10px;height:40px;padding:0 14px;background:var(--grad);color:#fff;font-weight:600}
+.pill.alt{background:rgba(255,255,255,.07);color:var(--ink)}
+</style>
+<section class="view" id="v-fonts">
+  <header class="head" style="min-height:0;padding:0"><h1>فۆنتەکانم<span class="sl">/</span></h1><p>ئەو فۆنتانەی لەم دانیشتنەدا گۆڕدراون. دوای داخستنی پەڕەکە ناهێڵدرێنەوە، بۆیە دایانبگرە.</p></header>
+  <div class="card"><div class="hist" id="hist"><p class="empty">هێشتا هیچ فۆنتێک نەگۆڕدراوە.</p></div></div>
+</section>
+
+<style>
+.tools{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:1100px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tools h2{font-size:18px;font-weight:700;margin-bottom:4px}
+.tools p.sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.ta{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);padding:12px 14px;font:400 21px/1.8 var(--spec);resize:vertical;outline:none}
+.ta:focus{border-color:rgba(255,61,120,.5)}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+</style>
+<section class="view" id="v-tools">
+  <header class="head" style="min-height:0;padding:0"><h1>ئامرازەکان<span class="sl">/</span></h1><p>دەق و بەڵگەی نووسراو بە فۆنتە کۆنەکان (Ali-K، Ali-Web، Dylan، Zarnegar) بکە بە یونیکۆدی کوردی.</p></header>
+  <div class="tools">
+    <div class="card">
+      <h2>دەقی کۆن ← یونیکۆد</h2><p class="sub">دەقەکە بلکێنە؛ ئەنجامەکە دەستبەجێ دەردەکەوێت.</p>
+      <div class="seg" role="radiogroup" aria-label="جۆری فۆنت" id="tencs">
+        <label><input type="radio" name="tenc" value="alik" checked><span>Ali-K</span></label>
+        <label><input type="radio" name="tenc" value="aliweb"><span>Ali-Web</span></label>
+        <label><input type="radio" name="tenc" value="dylan"><span>Dylan</span></label>
+        <label><input type="radio" name="tenc" value="zarnegar"><span>Zarnegar</span></label>
+      </div>
+      <label class="lbl" for="tin">دەقی کۆن</label><textarea class="ta" id="tin" dir="rtl">ئةمرِؤ رِؤذيَكى خؤشة، ثيَنووس و طولَ</textarea>
+      <label class="lbl" for="tout">یونیکۆد</label><textarea class="ta" id="tout" dir="rtl" readonly></textarea>
+      <div class="row"><button type="button" class="pill" id="tcopy">کۆپیکردن</button><small style="color:var(--dim)">دەقی سەرەتا نموونەیە · خشتەکان: AsoSoft (MIT)</small></div>
+    </div>
+    <div class="card">
+      <h2><svg class="i" style="vertical-align:-4px;color:var(--cr2)"><use href="#i-doc"/></svg> بەڵگەی Word</h2><p class="sub">تەنها دەقی نووسراو بە فۆنتی کۆن دەگۆڕدرێت؛ عەرەبی، ئینگلیزی و فۆرمات وەک خۆیان دەمێننەوە.</p>
+      <span class="lbl">بەڵگە (.docx)</span><label class="fpick"><input type="file" id="dfile" accept=".docx"><span class="pill alt">هەڵبژاردنی بەڵگە</span><small data-for="dfile">هیچ فایلێک هەڵنەبژێردراوە</small></label>
+      <label class="lbl" for="dfont">فۆنتی نوێ بۆ دەقە گۆڕدراوەکان</label><input class="inp" id="dfont" value="Noto Naskh Arabic" autocomplete="off">
+      <div class="row"><button type="button" class="pill" id="dgo">گۆڕینی بەڵگە</button><span class="st" id="dst" style="margin:0"></span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:1100px){.about{grid-template-columns:minmax(0,1fr)}}
+.about h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.about p,.about li{color:var(--mute);font-size:14px}
+.about ul{margin:0;padding-inline-start:18px}
+.about li{margin:6px 0}
+.about b{color:var(--ink);font-weight:600}
+</style>
+<section class="view" id="v-about">
+  <header class="head" style="min-height:0;padding:0"><h1>Pescheng <span class="c">Font</span><span class="sl">/</span></h1><p>ئامرازێکی پڕۆفیشناڵ بۆ گۆڕینی فۆنتی عەرەبی و فارسی بۆ کوردی — دیزاین: Peshang Omer.</p></header>
+  <div class="about">
+    <div class="card"><h2>چی دەکات</h2><ul>
+      <li><b>پ چ ژ ڤ ڕ ڵ ۆ ێ ە ی ک گ ھ</b> لە شێوەی پیتەکانی خودی فۆنتەکە دروست دەکات، بە هەموو شێوەکانی پیت.</li>
+      <li>کێرنینگ، شوێنی حەرەکە، بەستنەوە و لیگاتۆری <b>ڵا</b> دەپارێزێت.</li>
+      <li>لە دەقی کوردیدا <b>ه</b> وەک <b>ھ</b> دەردەکەوێت، بێ گۆڕینی عەرەبی.</li>
+      <li>پیتی لاتینیی کورمانجی (ç ê î ş û)، فۆنتی گۆڕاو، فۆنتی کۆنی Ali-K.</li></ul></div>
+    <div class="card"><h2>مۆڵەت و تایبەتمەندی</h2><ul>
+      <li>فۆنتەکەت بۆ هیچ شوێنێک نانێردرێت؛ هەموو کارەکە لەسەر ئامێرەکەت دەکرێت.</li>
+      <li>پێش گۆڕین، مۆڵەتی فۆنتەکە بپشکنە: OFL ڕێگە دەدات، زۆرێک لە فۆنتە بازرگانییەکان نا.</li>
+      <li>بزوێنەر: fontTools و HarfBuzz · خشتەکانی Ali-K: AsoSoft (MIT).</li>
+      <li id="ver">وەشانی ٢٫٢</li></ul></div>
+  </div>
+</section>
+</main>
+
+<style>
+.side2{border-inline-start:1px solid var(--line);padding:30px 22px;display:flex;flex-direction:column;gap:18px}
+@media(max-width:1240px){.side2{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.side2>.card{height:100%}}
+@media(max-width:860px){.side2{grid-template-columns:minmax(0,1fr);padding:20px 16px 30px}}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.ph h2{font-size:17px;font-weight:700}
+.ph svg{color:var(--cr2)}
+.fld{margin-bottom:16px}
+.fld>span{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
+.selrow{display:flex;gap:8px}
+.sel{position:relative;flex:1}
+.sel select,.inp{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);padding:0 14px;font-size:14px;appearance:none;outline:none}
+.sel::after{content:"";position:absolute;inset-inline-end:14px;top:50%;width:8px;height:8px;border-inline-end:1.8px solid var(--mute);border-bottom:1.8px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel select{padding-inline-end:34px}
+.sel select option{background:#1a0f14}
+.inp:focus,.sel select:focus{border-color:rgba(255,61,120,.55)}
+.ico{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center;flex:none;font:400 17px/1 var(--ui);color:var(--ink)}
+.tg{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;font-size:14px}
+.tg .ico{width:36px;height:36px;border-radius:10px}
+.tg .ico svg{width:18px;height:18px;color:var(--mute)}
+.tg>span:not(.ico){flex:1;line-height:1.45}
+.tg .ico{flex:none}
+.tg input{appearance:none;width:46px;height:26px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.tg input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0006;transition:inset-inline-start .15s}
+.tg input:checked{background:var(--grad);box-shadow:0 4px 14px rgba(216,27,85,.45)}
+.tg input:checked::after{inset-inline-start:23px}
+details.adv summary{cursor:pointer;font-size:13px;color:var(--mute);min-height:38px;display:flex;align-items:center;gap:8px;list-style:none}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:"+";font-size:16px;width:14px}
+details.adv[open] summary::before{content:"−"}
+input[type=range]{width:100%;accent-color:var(--cr2)}
+.fpick{display:flex;align-items:center;gap:10px;cursor:pointer}
+.fpick input{position:absolute;opacity:0;width:1px;height:1px}
+.fpick .pill{display:inline-flex;align-items:center;flex:none}
+.fpick small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.fpick input:focus-visible+.pill{outline:2px solid var(--cr2)}
+.fileinp::file-selector-button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:10px;padding:8px 12px;margin-inline-end:10px;cursor:pointer}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(0,0,0,.25);gap:2px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);transition:background .15s,color .15s}
+.seg input:checked+span{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(216,27,85,.4)}
+.seg input:disabled+span{opacity:.35}
+.seg input:focus-visible+span{outline:2px solid var(--cr2)}
+.out{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.out span{font-weight:600}
+.detect{font-size:12px;color:var(--pink);margin-top:-8px;margin-bottom:12px;min-height:1em}
+</style>
+<aside class="side2" aria-label="ڕێکخستنەکان">
+  <div class="card">
+    <div class="ph"><h2>ڕێکخستنەکانی گۆڕین</h2><svg class="i"><use href="#i-sliders"/></svg></div>
+    <div class="fld"><span>جۆری گۆڕین</span>
+      <div class="selrow"><div class="sel"><select id="legacy" aria-label="جۆری گۆڕین">
+        <option value="">عەرەبی و فارسی بۆ کوردی (خۆکار)</option>
+        <option value="alik">فۆنتی کۆنی Ali-K بۆ یونیکۆد</option>
+        <option value="aliweb">فۆنتی کۆنی Ali-Web بۆ یونیکۆد</option>
+        <option value="dylan">فۆنتی کۆنی Dylan بۆ یونیکۆد</option></select></div>
+        <span class="ico" aria-hidden="true"><svg class="i"><use href="#i-swap"/></svg></span></div></div>
+    <p class="detect" id="detect"></p>
+    <div class="fld"><span>شێوازی ک و گ</span>
+      <div class="selrow"><div class="sel"><select id="keheh" aria-label="شێوازی ک و گ">
+        <option value="auto">کوردی ستاندارد (پێشنیارکراو)</option>
+        <option value="arabic">وەک ك ی عەرەبی</option>
+        <option value="persian">فارسی (بێ هەمزەی ناوەوە)</option></select></div>
+        <span class="ico" aria-hidden="true" style="font-family:var(--spec)">ک</span></div></div>
+    <div class="fld"><span>ناوی فۆنتی نوێ</span><input class="inp" id="family" placeholder="خۆکار: ناوی فۆنت + Kurdish" autocomplete="off"></div>
+
+    <div class="ph" style="margin-top:6px"><h2>هەڵبژاردەی پێشکەوتوو</h2><svg class="i"><use href="#i-sliders"/></svg></div>
+    <label class="tg"><span class="ico" style="font-family:var(--spec);font-size:17px">ھ</span><span>ه ی کوردی وەک ھ (تەنها لە دەقی کوردیدا)</span><input type="checkbox" id="heh" checked></label>
+    <label class="tg"><span class="ico"><svg class="i"><use href="#i-layers"/></svg></span><span>پاراستنی فۆنتی گۆڕاو (variable)</span><input type="checkbox" id="variable" checked></label>
+    <label class="tg"><span class="ico" style="font-size:14px">ş</span><span>پیتی لاتینیی کورمانجی</span><input type="checkbox" id="latin" checked></label>
+    <label class="tg"><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span><span>گۆڕینی ناوی فۆنت</span><input type="checkbox" id="rename" checked></label>
+    <label class="tg loc-only hide"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><span>Hinting بۆ Windows</span><input type="checkbox" id="autohint"></label>
+    <details class="adv"><summary>وردەکاری</summary>
+      <div class="fld"><span>پاشگری ناو</span><input class="inp" id="suffix" value="Kurdish" autocomplete="off"></div>
+      <div class="fld"><span>فۆنتی بەخشەر بۆ ک و گ ی فارسی</span><label class="fpick"><input type="file" id="donor" accept=".ttf,.otf"><span class="pill alt">هەڵبژاردنی فۆنت</span><small data-for="donor">نییە</small></label></div>
+      <div class="fld"><span>قەبارەی v — <output id="vso">1.00</output></span><input type="range" id="vscale" min="0.6" max="1.6" step="0.05" value="1"></div>
+      <div class="fld"><span>دووریی v — <output id="vgo">1.00</output></span><input type="range" id="vgap" min="0.4" max="2" step="0.05" value="1"></div>
+    </details>
+  </div>
+  <div class="card out">
+    <span>دەرچوون:</span>
+    <div class="seg" role="radiogroup" aria-label="فۆرماتی دەرچوون">
+      <label><input type="radio" name="fmt" value="font" checked><span id="fmt-font">TTF</span></label>
+      <label><input type="radio" name="fmt" value="woff2"><span>WOFF2</span></label>
+    </div>
+  </div>
+</aside>
+</div>
+
+<style>
+.veil{position:fixed;inset:0;display:grid;place-items:center;background:rgba(11,6,9,.75);backdrop-filter:blur(8px);font:800 clamp(28px,5vw,56px)/1.2 var(--ui);color:var(--pink);z-index:9;pointer-events:none;opacity:0;transition:opacity .15s}
+.veil.on{opacity:1}
+dialog{border:1px solid rgba(216,27,85,.4);border-radius:20px;padding:26px;max-width:440px;background:#1a0f14;color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog p{margin-bottom:20px;color:var(--mute)}
+dialog .row{margin:0}
+</style>
+<div class="veil" id="veil">فۆنتەکان لێرە بەردەوە</div>
+<dialog id="ask"><p>مۆڵەتی ئەم فۆنتە (fsType) ڕێگە بە دەستکاری نادات. تەنها ئەگەر فۆنتەکە هی خۆتە یان مۆڵەتی نووسراوت هەیە، بەردەوام بە.</p>
+  <div class="row"><button type="button" class="pill" id="askyes">مۆڵەتم هەیە</button><button type="button" class="pill alt" id="askno">نەخێر</button></div></dialog>
+
+<script type="application/json" id="pysrc">__PYSRC__</script>
+<script>
+{
+const MODE = "__MODE__";            // "pyodide" (web) | "local" (desktop app)
+const PYO = "__PYO__";
+const $ = id => document.getElementById(id);
+const rv = n => document.querySelector(`input[name="${n}"]:checked`).value;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PROF = {'Arabic': 'فۆنتی عەرەبی', 'Persian (Farsi)': 'فۆنتی فارسی', 'Legacy ALIK': 'Ali-K ی کۆن', 'Legacy ALIWEB': 'Ali-Web ی کۆن', 'Legacy DYLAN': 'Dylan ی کۆن'};
+const prof = p => PROF[p] || p || '';
+const kn = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const ZWJ = "\u200d";
+const KURD = [..."پچژڤڕڵۆێەیکگھ"], LATIN = [..."çêîşû"], RIGHT = new Set([..."ژڕۆە"]);
+const KU_ABC = "ئ ا ب پ ت ج چ ح خ د ر ڕ ز ژ س ش ع غ ف ڤ ق ک گ ل ڵ م ن ھ ە و ۆ ی ێ";
+const AR_ABC = "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي";
+const SAMPLE = "بەڕێز، ئەمڕۆ ڕۆژێکی خۆشە. گوڵ و ڵا، پێنووس، چیرۆک، ژیان، ڤیان — ھەولێر ١٢٣";
+document.querySelectorAll('input[type=radio]').forEach(r => { if (!r.id) r.id = r.name + '-' + r.value; });
+
+/* ---------------- navigation ---------------- */
+function go(v){
+  document.querySelectorAll('.nav button').forEach(x => x.dataset.v === v ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === v));
+  document.querySelector('.side2').classList.toggle('hide', v !== 'v-convert');
+}
+document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+
+/* ---------------- engine: Pyodide worker (web) or local server (desktop) ---------------- */
+const b64e = buf => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let engine;
+if (MODE === "local") {
+  document.querySelectorAll('.loc-only').forEach(e => e.classList.remove('hide'));
+  $('f4').textContent = 'لەسەر کۆمپیوتەرەکەت';
+  const post = (u, body) => fetch(u, {method: 'POST', body: JSON.stringify(body)}).then(r => r.json());
+  engine = {
+    warm: () => Promise.resolve(),
+    async convert(font, name, opts, donor){
+      const m = await post('/api/convert', {font: b64e(font), name, opts, donor: donor ? b64e(donor) : null});
+      if (m.files) for (const k in m.files) m.files[k] = k === 'css' ? m.files[k] : b64d(m.files[k]);
+      return m;
+    },
+    async docx(data, enc, font){ const m = await post('/api/docx', {data: b64e(data), enc, font}); if (m.error) throw new Error(m.error); m.data = b64d(m.data); return m; }
+  };
+} else {
+  const WORKER = `
+  let py=null, ready=null;
+  async function boot(src){
+    importScripts("${PYO}pyodide.js");
+    postMessage({type:"s",t:"Python"});
+    py = await loadPyodide({indexURL:"${PYO}"});
+    postMessage({type:"s",t:"fontTools"});
+    try { await py.loadPackage(["fonttools","brotli"]); } catch (e) { await py.loadPackage(["fonttools"]); }
+    py.FS.mkdirTree("/app/kurdifont");
+    for (const [n,c] of Object.entries(src)) py.FS.writeFile("/app/kurdifont/"+n, c);
+    py.runPython("import sys; sys.path.insert(0,'/app')\\nfrom kurdifont.webapi import *");
+  }
+  onmessage = async e => {
+    const m = e.data;
+    try {
+      if (m.type === "boot") { ready = boot(m.src); await ready; postMessage({type:"ready"}); return; }
+      await ready;
+      if (m.type === "convert") {
+        py.FS.writeFile("/tmp/input"+m.ext, new Uint8Array(m.font));
+        if (m.donor) py.FS.writeFile("/tmp/donor.ttf", new Uint8Array(m.donor));
+        const r = JSON.parse(py.globals.get("k_convert")(JSON.stringify(m.opts), "/tmp/input"+m.ext, m.name, m.donor ? "/tmp/donor.ttf" : ""));
+        if (r.error) { postMessage({type:"done", error:r.error}); return; }
+        const files = {};
+        for (const [k,p] of Object.entries(r.paths)) files[k] = k === 'css' ? py.FS.readFile(p,{encoding:'utf8'}) : py.FS.readFile(p);
+        delete r.paths;
+        postMessage({type:"done", r, files});
+      } else if (m.type === "docx") {
+        py.FS.writeFile("/tmp/in.docx", new Uint8Array(m.data));
+        const s = JSON.parse(py.globals.get("k_docx")("/tmp/in.docx", "/tmp/out.docx", m.enc, m.font));
+        postMessage({type:"done", s, data: py.FS.readFile("/tmp/out.docx")});
+      }
+    } catch (err) { postMessage({type:"fail", text: String(err && err.message || err).slice(-500)}); }
+  };`;
+  let w = null, boot = null, pend = null;
+  const start = () => {
+    if (boot) return boot;
+    w = new Worker(URL.createObjectURL(new Blob([WORKER], {type: 'text/javascript'})));
+    boot = new Promise((res, rej) => {
+      w.onmessage = e => {
+        const m = e.data;
+        if (m.type === 's') { if (!busyNow) status('بارکردنی بزوێنەر — ' + m.t + '…'); }
+        else if (m.type === 'ready') { if (!busyNow) status('ئامادەیە.'); res(); }
+        else if (m.type === 'fail') { (pend ? pend.rej : rej)(new Error(m.text)); pend = null; }
+        else if (pend) { const p = pend; pend = null; p.res(m); }
+      };
+      w.onerror = e => rej(new Error(e.message || 'worker'));
+    });
+    w.postMessage({type: 'boot', src: JSON.parse($('pysrc').textContent)});
+    return boot;
+  };
+  const call = (msg, tr) => start().then(() => new Promise((res, rej) => { pend = {res, rej}; w.postMessage(msg, tr || []); }));
+  engine = {
+    warm: start,
+    convert: (font, name, opts, donor) => call({type: 'convert', font, name, opts, donor, ext: (name.match(/\.(ttf|otf|woff2?)$/i) || ['.ttf'])[0].toLowerCase()}),
+    docx: (data, enc, font) => call({type: 'docx', data, enc, font})
+  };
+}
+
+/* ---------------- status ---------------- */
+let busyNow = false;
+function status(t, kind){ const s = $('st'); s.textContent = t; s.className = 'st' + (kind ? ' ' + kind : ''); }
+
+/* ---------------- fonts in the page ---------------- */
+let nfam = 0, famOrig = null, famNew = null;
+async function addFont(buf){
+  const fam = 'PF' + (++nfam);
+  const ff = new FontFace(fam, buf);
+  await ff.load(); document.fonts.add(ff);
+  return `"${fam}", "Noto Naskh Arabic", serif`;
+}
+function paintFonts(){
+  const before = famOrig || '"Noto Naskh Arabic", serif', after = famNew || famOrig || '"Noto Naskh Arabic", serif';
+  for (const id of ['s-before', 'abc-before', 'faa']) $(id).style.fontFamily = before;
+  for (const id of ['s-after', 'abc-after', 'deco', 'glyphs', 'forms', 'wf']) $(id).style.fontFamily = after;
+  $('s-before').textContent = $('s-after').textContent;
+}
+$('s-after').addEventListener('input', () => { $('s-before').textContent = $('s-after').textContent; });
+$('abc-before').textContent = AR_ABC;
+$('abc-after').innerHTML = KU_ABC.split(' ').map(c => KURD.includes(c) ? `<span class="k">${c}</span>` : c).join(' ');
+
+/* ---------------- glyph table, forms, waterfall ---------------- */
+let statusOf = {}, sel = 'ێ';
+function glyphs(){
+  $('glyphs').innerHTML = [...KURD, ...LATIN].map(c =>
+    `<button type="button" class="g ${statusOf[c] || ''}" aria-pressed="${c === sel}" data-c="${c}" aria-label="${c}"><i></i>${c}<small>${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}</small></button>`).join('');
+  $('glyphs').querySelectorAll('.g').forEach(b => b.addEventListener('click', () => { sel = b.dataset.c; glyphs(); forms(); }));
+}
+function forms(){
+  const f = LATIN.includes(sel) ? [[sel, 'بچووک'], [sel.toUpperCase(), 'گەورە'], ['Kurd' + sel, 'لە وشەدا'], [sel.toUpperCase() + sel, 'تێکەڵ']]
+    : RIGHT.has(sel) ? [[sel, 'تاک'], [ZWJ + sel, 'کۆتایی'], ['ب' + sel, 'لەگەڵ ب'], ['ا' + sel, 'لەگەڵ ا']]
+    : [[sel, 'تاک'], [sel + ZWJ, 'سەرەتا'], [ZWJ + sel + ZWJ, 'ناوەڕاست'], [ZWJ + sel, 'کۆتایی']];
+  $('forms').innerHTML = f.map(([g, l]) => `<div lang="ckb"><b>${esc(g)}</b><span>${l}</span></div>`).join('');
+}
+$('wf').innerHTML = [56, 32, 20, 14].map(s => `<div><span>${s}</span><p lang="ckb" style="font-size:${s}px">${esc(SAMPLE)}</p></div>`).join('');
+
+/* ---------------- font input (one or many) ---------------- */
+let queue = [], fontFile = null, fontBuf = null, current = null;
+const history = [];
+async function pick(files){
+  files = [...files].filter(f => /\.(ttf|otf|woff2?)$/i.test(f.name));
+  if (!files.length) { status('تەنها فایلی TTF، OTF، WOFF یان WOFF2.', 'bad'); return; }
+  queue = files.slice(1);
+  await load(files[0]);
+  if (queue.length) { $('golabel').textContent = `گۆڕینی ${kn(files.length)} فۆنت بۆ کوردی`; }
+}
+async function load(f){
+  fontFile = f; fontBuf = await f.arrayBuffer();
+  try { famOrig = await addFont(fontBuf.slice(0)); } catch (e) { status('ئەم فایلە فۆنتێکی دروست نییە.', 'bad'); return; }
+  famNew = null; current = null; statusOf = {};
+  $('drop').classList.add('hide'); $('filecard').classList.remove('hide');
+  $('fname').textContent = f.name;
+  $('ftags').innerHTML = `<span class="tag">${kn(Math.round(f.size / 1024))} KB</span><span class="tag">${f.name.split('.').pop().toUpperCase()}</span>`;
+  $('fmt-font').textContent = /\.otf$/i.test(f.name) ? 'OTF' : 'TTF'; fmtLabel();
+  missing();
+  paintFonts(); glyphs(); forms();
+  $('gcap').textContent = 'فۆنتە ڕەسەنەکە — پیتی نەبوو بە فۆنتێکی تر دەردەکەوێت';
+  $('exp').disabled = true; $('rep').classList.add('hide');
+  $('go').disabled = false;
+  status('ئامادەیە — کرتە لە «گۆڕینی فۆنت» بکە.');
+  engine.warm().catch(e => status('بزوێنەر بار نەبوو: ' + e.message, 'bad'));
+}
+function missing(){
+  // which Kurdish letters does the original font lack? (measure with canvas)
+  const c = document.createElement('canvas').getContext('2d');
+  const lack = KURD.filter(ch => {
+    c.font = `40px ${famOrig.split(',')[0]}, monospace`; const a = c.measureText(ch).width;
+    c.font = '40px monospace'; return Math.abs(a - c.measureText(ch).width) < .01;
+  });
+  $('miss').innerHTML = lack.length ? `ئەم فۆنتە <b>${kn(lack.length)}</b> پیتی کوردیی نییە: <b>${lack.join(' ')}</b>` : 'هەموو پیتە کوردییەکانی هەیە — تەنها وردەکارییەکان زیاد دەکرێن.';
+}
+$('file').addEventListener('change', e => e.target.files.length && pick(e.target.files));
+let depth = 0;
+addEventListener('dragenter', e => { if (e.dataTransfer?.types?.includes('Files')) { depth++; $('veil').classList.add('on'); } });
+addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('veil').classList.remove('on'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); depth = 0; $('veil').classList.remove('on'); if (e.dataTransfer.files.length) { go('v-convert'); pick(e.dataTransfer.files); } });
+
+/* ---------------- convert ---------------- */
+function opts(allow){
+  return {suffix: $('suffix').value.trim(), family: $('family').value.trim(), keheh: $('keheh').value,
+    heh: $('heh').checked ? 'locl' : 'off', latin: $('latin').checked, variable: $('variable').checked,
+    rename: $('rename').checked, legacy: $('legacy').value, vscale: +$('vscale').value, vgap: +$('vgap').value,
+    autohint: $('autohint').checked, allow: !!allow};
+}
+async function run(allow){
+  if (!fontBuf) return;
+  busyNow = true; $('go').disabled = true; $('go').classList.add('busy'); $('golabel').textContent = 'دروستکردنی پیتە کوردییەکان…';
+  status('');
+  const t0 = performance.now();
+  try {
+    const donor = $('donor').files[0] ? await $('donor').files[0].arrayBuffer() : null;
+    const m = await engine.convert(fontBuf.slice(0), fontFile.name, opts(allow), donor);
+    if (m.error) {
+      if (/fsType|licence flags/.test(m.error)) $('ask').showModal();
+      else status(/reserves the name/.test(m.error) ? 'مۆڵەتی ئەم فۆنتە ڕێگە نادات ناوەکەی بەکاربهێنرێت — لە «ناوی فۆنتی نوێ» ناوێکی تر بنووسە.' : m.error, 'bad');
+      return;
+    }
+    m.secs = (performance.now() - t0) / 1000;
+    await show(m);
+    if (queue.length) { const next = queue.shift(); await load(next); return run(false); }
+  } catch (e) { status('هەڵە: ' + e.message, 'bad'); }
+  finally { busyNow = false; $('go').disabled = !fontBuf; $('go').classList.remove('busy'); $('golabel').textContent = 'گۆڕینی فۆنت بۆ کوردی'; }
+}
+$('go').addEventListener('click', () => run(false));
+$('askyes').addEventListener('click', () => { $('ask').close(); run(true); });
+$('askno').addEventListener('click', () => { $('ask').close(); status('وەستێنرا: مۆڵەتی فۆنتەکە ڕێگە نادات.', 'bad'); });
+
+async function show(m){
+  const r = m.r;
+  current = m;
+  famNew = await addFont(m.files.font.buffer.slice(0));
+  statusOf = Object.fromEntries(r.letters.map(l => [l.ch, l.st]));
+  paintFonts(); glyphs(); forms();
+  $('gcap').textContent = r.family + (r.profile ? ' · ' + prof(r.profile) : '');
+  $('detect').textContent = r.profile ? 'ناسرایەوە: ' + prof(r.profile) : '';
+  const have = KURD.filter(c => statusOf[c] === 'added' || statusOf[c] === 'exists').length;
+  const added = r.letters.filter(l => l.st === 'added').length;
+  $('f1').textContent = `${kn(have)}/${kn(13)} پیتی کوردی · ${kn(added)} نوێ`;
+  $('f2').textContent = [r.outname.split('.').pop().toUpperCase(), m.files.woff2 && 'WOFF2', m.files.css && 'CSS'].filter(Boolean).join(' · ');
+  $('f3').textContent = r.selftest || (r.license ? 'مۆڵەت: ' + (r.license.kind || 'نەناسراو').replace(/ \(OFL\)/, '') : 'عەرەبی دەستی لێ نەدراوە');
+  $('f4').textContent = `${kn(m.secs.toFixed(1))} چرکە · ${kn(r.count)} گلیف`;
+  const lic = r.license;
+  $('lic').textContent = lic ? 'مۆڵەت: ' + (lic.kind || 'نەناسراو') + ' — ' + lic.messages.join(' ') : '';
+  $('lic').classList.toggle('bad', !!lic && lic.level !== 'free');
+  const notes = [...r.warnings]; for (const l of r.letters) for (const n of l.notes) notes.push(l.ch + ': ' + n);
+  $('notes').innerHTML = notes.map(n => `<li dir="auto">${esc(n)}</li>`).join('');
+  $('rep').classList.remove('hide');
+  $('exp').disabled = false;
+  buildExport();
+  history.unshift({r, files: m.files, time: new Date(), fam: famNew});
+  renderHistory();
+  status(`${r.family} ئامادەیە — لە «هەناردەکردنی فۆنت» دایبگرە.`, 'ok');
+}
+
+/* ---------------- export ---------------- */
+function filesOf(m){
+  const r = m.r, base = r.outname.replace(/\.(ttf|otf)$/i, ''), ext = r.outname.split('.').pop().toUpperCase();
+  const list = [{k: 'font', label: 'فۆنتی ' + ext, name: r.outname, data: m.files.font}];
+  if (m.files.woff2) list.push({k: 'woff2', label: 'فۆنتی وێب WOFF2', name: base + '.woff2', data: m.files.woff2});
+  return list;
+}
+function buildExport(){
+  const list = filesOf(current);
+  $('m-files').innerHTML = list.map((f, i) => `<button type="button" role="menuitem" data-i="${i}">داگرتنی ${f.label}<small>${esc(f.name)}</small></button>`).join('');
+  $('m-files').querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { closeMenus(); save(list[+b.dataset.i].name, list[+b.dataset.i].data); }));
+  fmtLabel();
+}
+function fmtLabel(){ $('expfmt').textContent = rv('fmt') === 'woff2' ? 'WOFF2' : $('fmt-font').textContent; }
+function closeMenus(){ $('moremenu').classList.add('hide'); }
+$('exp').addEventListener('click', () => {
+  if (!current) return;
+  const list = filesOf(current), f = list.find(x => x.k === rv('fmt')) || list[0];
+  save(f.name, f.data);
+});
+$('morebtn').addEventListener('click', e => { e.stopPropagation(); $('moremenu').classList.toggle('hide'); });
+document.addEventListener('click', closeMenus);
+$('m-css').addEventListener('click', () => current ? copy(current.files.css) : status('سەرەتا فۆنتێک بگۆڕە.', 'bad'));
+$('m-rep').addEventListener('click', () => { if (current) { $('rep').open = true; $('rep').scrollIntoView({behavior: 'smooth'}); } });
+$('m-reset').addEventListener('click', () => location.reload());
+document.querySelectorAll('input[name=fmt]').forEach(i => i.addEventListener('change', fmtLabel));
+
+/* ---------------- history ---------------- */
+function renderHistory(){
+  $('nfonts').textContent = kn(history.length); $('nfonts').classList.toggle('hide', !history.length);
+  if (!history.length) return;
+  $('hist').innerHTML = history.map((h, i) => `<div class="hrow"><div class="aa" style="font-family:${esc(h.fam)}">ڕێ</div>
+    <div class="meta"><b dir="auto">${esc(h.r.family)}</b><small>${kn(h.r.count)} گلیفی نوێ · ${esc(prof(h.r.profile))} · ${kn(h.time.toTimeString().slice(0, 5))}</small></div>
+    <div class="btns">${filesOf(h).map((f, j) => `<button type="button" class="pill ${j ? 'alt' : ''}" data-h="${i}" data-j="${j}">${f.k === 'font' ? f.name.split('.').pop().toUpperCase() : 'WOFF2'}</button>`).join('')}</div></div>`).join('');
+  $('hist').querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { const f = filesOf(history[+b.dataset.h])[+b.dataset.j]; save(f.name, f.data); }));
+}
+
+/* ---------------- save / copy ---------------- */
+let dls;
+async function save(name, bytes){
+  if (MODE === 'local') {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes])); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); status('داگیرا: ' + name, 'ok'); return;
+  }
+  try {
+    dls = dls || await window.claude?.use?.('downloads');
+    if (!dls) throw {code: 'unavailable'};
+    await dls.save({filename: name, data: new Blob([bytes])});
+    status('پاشەکەوت کرا: ' + name, 'ok');
+  } catch (e) {
+    status(e?.code === 'declined' ? 'داگرتن هەڵوەشێنرایەوە.' : e?.code === 'host_unavailable'
+      ? 'ئەم ئەپە ناتوانێت فایل پاشەکەوت بکات — پەڕەکە لە وێبگەڕ بکەرەوە.' : 'داگرتن لێرە بەردەست نییە — پەڕەکە لە claude.ai بکەرەوە.', 'bad');
+  }
+}
+async function copy(text, btn){
+  try { await navigator.clipboard.writeText(text); status('کۆپی کرا.', 'ok'); if (btn) { const o = btn.textContent; btn.textContent = 'کۆپی کرا'; setTimeout(() => btn.textContent = o, 1400); } }
+  catch (e) { status('کۆپی نەکرا.', 'bad'); }
+}
+
+/* ---------------- legacy text (AsoSoft tables, MIT) ---------------- */
+const KUL = "ئابپتجچحخدرڕزژسشعغفڤقکگلڵمنوۆەهھیێأإآثذصضطظكيىةڎۊؤ", KU = KUL + "\u064B-\u065F";
+const T = {
+  alik: ["لاَ|لآ|لاً","ڵا","لً|لَ|لأ","ڵ","ة","ە","ه(?!(["+KUL+"]|$))","هـ","ض","چ","ث","پ","ظ","ڤ","ط","گ","ك","ک","ىَ|يَ|یَ|آ","ێ","رِ","ڕ","ؤ|وَ","ۆ","ي|ى","ی","ء","\u200Cو","ِ","","ذ","ژ"],
+  aliweb: ["لاَ|لآ|لاً","ڵا","لَ|پ","ڵ","ة","ە","ه","ھ","رِ|أ","ڕ","ؤ|وَ","ۆ","يَ|یَ","ێ","ص","ێ","ي","ی","ط","ڭ","گ","ط","ڭ","گ","ض","چ","ث","پ","ظ","ڤ","ْ|ُ","","ى","*","ك","ک","ذ","ژ"],
+  dylan: ["لإ|لأ|لآ","ڵا","ؤ|وَ","ۆ","ة","ە","ض","ڤ","ص","ڵ","ث","ێ","ؤ","ۆ","ه","ھ","ك","ک","ي|ى","ی","ذ","ڕ"],
+  zarnegar: ["لاٌ","ڵا","ى|ي","ی","یٌ","ێ","ه\u200C","ە","ه(?=([^"+KU+"ـ]|$))","ە","لٌ","ڵ","رٍ","ڕ","وٌ","ۆ"]
+};
+const RX = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.filter((_, i) => i % 2 === 0).map((p, i) => [new RegExp(p, 'gu'), v[i * 2 + 1]])]));
+function legacy(){ let s = $('tin').value; for (const [re, rep] of RX[rv('tenc')]) s = s.replace(re, rep); $('tout').value = s; }
+$('tin').addEventListener('input', legacy);
+document.querySelectorAll('input[name=tenc]').forEach(i => i.addEventListener('change', legacy));
+$('tcopy').addEventListener('click', () => copy($('tout').value, $('tcopy')));
+
+/* ---------------- docx ---------------- */
+$('dgo').addEventListener('click', async () => {
+  const f = $('dfile').files[0], s = $('dst');
+  if (!f) { s.textContent = 'بەڵگەیەک هەڵبژێرە.'; s.className = 'st bad'; return; }
+  s.textContent = 'گۆڕین… (یەکەم جار بزوێنەر بار دەبێت)'; s.className = 'st';
+  try {
+    const m = await engine.docx(await f.arrayBuffer(), '', $('dfont').value.trim());
+    s.textContent = `${kn(m.s.converted)} لە ${kn(m.s.runs)} پارچە دەق گۆڕدران.`; s.className = 'st ok';
+    await save(f.name.replace(/\.docx$/i, '') + '-unicode.docx', m.data);
+  } catch (e) { s.textContent = 'هەڵە: ' + e.message; s.className = 'st bad'; }
+});
+
+/* ---------------- misc ---------------- */
+document.querySelectorAll('.fpick input').forEach(i => i.addEventListener('change', () => {
+  document.querySelector(`small[data-for="${i.id}"]`).textContent = i.files[0] ? i.files[0].name : 'نییە';
+}));
+for (const [i, o] of [['vscale', 'vso'], ['vgap', 'vgo']]) $(i).addEventListener('input', () => $(o).textContent = (+$(i).value).toFixed(2));
+$('deco').textContent = 'ڕێ';
+paintFonts(); glyphs(); forms(); legacy();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
