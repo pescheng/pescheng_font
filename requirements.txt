@@ -1,0 +1,7 @@
+# core (required)
+fonttools>=4.40
+# recommended: self-test, connector trimming, weight matching, WOFF2, preview, hinting
+uharfbuzz>=0.37
+skia-pathops>=0.8
+brotli>=1.0
+ttfautohint-py>=0.5

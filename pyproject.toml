@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kurdifont"
+version = "2.2.0"
+description = "Add full Kurdish (Sorani/Kurmanji) support to Arabic and Persian OpenType fonts"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+dependencies = ["fonttools>=4.40"]
+
+[project.optional-dependencies]
+full = ["uharfbuzz>=0.37", "skia-pathops>=0.8", "brotli>=1.0", "ttfautohint-py>=0.5"]
+test = ["pytest", "uharfbuzz>=0.37"]
+
+[project.scripts]
+kurdifont = "kurdifont.cli:main"
+
+[project.gui-scripts]
+pescheng-font = "kurdifont_gui:main"
+
+[tool.setuptools]
+packages = ["kurdifont"]
+
+[tool.setuptools.package-data]
+kurdifont = ["ui.html"]
+py-modules = ["kurdifont_gui", "kurdifont_cli"]
