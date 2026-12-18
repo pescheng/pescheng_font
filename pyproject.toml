@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kurdifont"
-version = "2.3.3"
+version = "2.3.4"
 description = "Add full Kurdish (Sorani/Kurmanji) support to Arabic and Persian OpenType fonts"
 readme = "README.md"
 license = {text = "MIT"}

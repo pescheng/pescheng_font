@@ -6,18 +6,17 @@ to the right, past their own width. After a letter that does not join to the
 left (ا د ر ز و ە …), a punctuation mark or a space, those strokes overlap the
 letter before: «دەکا» reads like «دهکا», a comma disappears under a tail.
 
-This adds a 'kern' pair adjustment (GPOS) that opens just enough room. Only
-pairs that really touch are adjusted; text inside a joined group is untouched.
+The room is added to the starter glyph itself (a wider advance on its free
+right side), so it works in every program, whatever its kerning setting. Text
+inside a joined group is untouched.
 """
 from __future__ import annotations
 
 from typing import Dict, List, Tuple
 
-from fontTools.otlLib import builder as otl
-from fontTools.ttLib.tables import otTables as ot
 
 from . import outlines as ol
-from .layout import FormIndex, _sort_features
+from .layout import FormIndex
 
 # letters that never join the following letter (Unicode joining type R)
 RIGHT_JOINERS = [0x0622, 0x0623, 0x0624, 0x0625, 0x0627, 0x0629, 0x062F, 0x0630, 0x0631,
@@ -162,44 +161,43 @@ def add_collision_kerning(conv) -> int:
     if not pairs:
         return 0
 
-    # RTL: the extra advance of the second glyph (the starter) lies on its
-    # right side, i.e. between it and the letter before
-    vpairs = {k: (None, otl.buildValue({"XAdvance": v})) for k, v in pairs.items()}
-    st = otl.buildPairPosGlyphsSubtable(vpairs, font.getReverseGlyphMap())
-    lk = otl.buildLookup([st])
-    t = font["GPOS"].table
-    t.LookupList.Lookup.append(lk)
-    t.LookupList.LookupCount = len(t.LookupList.Lookup)
-    li = len(t.LookupList.Lookup) - 1
-
-    # one 'kern' feature per language system (engines use only one): add our
-    # lookup to the kern the script already has, or make one
-    made = None
-    for sr in t.ScriptList.ScriptRecord:
-        if sr.ScriptTag not in ("arab", "DFLT"):
+    # A starter (initial or isolated form) never connects on its right side,
+    # so the room can go into the glyph itself: a wider advance on the right.
+    # Unlike kerning this works everywhere – also with Photoshop's "Optical"
+    # kerning or kerning switched off, and in Word.
+    joined = _right_connected(font)
+    widen: Dict[str, int] = {}
+    for (p, g), v in pairs.items():
+        if g in joined:
             continue
-        s = sr.Script
-        for ls in [s.DefaultLangSys] + [r.LangSys for r in s.LangSysRecord]:
-            if ls is None:
-                continue
-            k = [i for i in ls.FeatureIndex if t.FeatureList.FeatureRecord[i].FeatureTag == "kern"]
-            if k:
-                for i in k:
-                    f = t.FeatureList.FeatureRecord[i].Feature
-                    if li not in f.LookupListIndex:
-                        f.LookupListIndex.append(li)
-                        f.LookupCount = len(f.LookupListIndex)
-            else:
-                if made is None:
-                    feat = ot.Feature()
-                    feat.FeatureParams = None
-                    feat.LookupListIndex, feat.LookupCount = [li], 1
-                    fr = ot.FeatureRecord()
-                    fr.FeatureTag, fr.Feature = "kern", feat
-                    t.FeatureList.FeatureRecord.append(fr)
-                    t.FeatureList.FeatureCount = len(t.FeatureList.FeatureRecord)
-                    made = len(t.FeatureList.FeatureRecord) - 1
-                ls.FeatureIndex.append(made)
-                ls.FeatureCount = len(ls.FeatureIndex)
-    _sort_features(t)
-    return len(pairs)
+        widen[g] = max(widen.get(g, 0), v)
+    for g, v in widen.items():
+        adv, lsb = hmtx[g]
+        hmtx[g] = (adv + v, lsb)
+    return len(widen)
+
+
+def _right_connected(font) -> set:
+    """Glyphs that may join a letter on their right (final/medial forms,
+    cursive entry): their advance must not change."""
+    out = set()
+    t = font["GSUB"].table
+    from .layout import real_subtables
+    idx = {i for fr in t.FeatureList.FeatureRecord if fr.FeatureTag in ("medi", "fina", "med2", "fin2", "fin3")
+           for i in fr.Feature.LookupListIndex}
+    for i in idx:
+        for st in real_subtables(t.LookupList.Lookup[i]):
+            m = getattr(st, "mapping", None)
+            if isinstance(m, dict):
+                for v in m.values():
+                    out |= set(v) if isinstance(v, (list, tuple)) else {v}
+    for lk in font["GPOS"].table.LookupList.Lookup:
+        for st in lk.SubTable:
+            st = getattr(st, "ExtSubTable", st)
+            cov = getattr(st, "Coverage", None)
+            recs = getattr(st, "EntryExitRecord", None)
+            if cov is not None and recs:
+                for g, rec in zip(cov.glyphs, recs):
+                    if rec.EntryAnchor is not None:
+                        out.add(g)
+    return out

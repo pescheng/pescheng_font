@@ -1058,7 +1058,7 @@ class Converter:
             n = add_collision_kerning(self)
             if n:
                 self.report.warnings.append(
-                    f"{n} letter pairs spaced apart: strokes of the font reached into the letter before")
+                    f"{n} letters given room on their right: their strokes reached into the letter or word before")
         if self.variable:
             self._add_variations()
         self.report.new_glyph_count = len(self.new)
