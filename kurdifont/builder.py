@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
@@ -571,6 +572,60 @@ class Converter:
     def _strip_marks_below(self, cs):
         return self._marks_below(cs)[0]
 
+    def _misplaced_v(self, r: dict, orig_cmap) -> str:
+        """The font has this Kurdish letter, but is its v where a reader looks
+        for it? (Some display fonts – e.g. very long 'taweel' tails – anchor it
+        at the far end of the letter.) Returns the bad forms, or ''."""
+        tpl = r["template"]
+        if isinstance(tpl, tuple):
+            tpl = next((t for t in tpl if t in orig_cmap), None)
+        if tpl is None or tpl not in orig_cmap:
+            return ""
+        nv = len(self.v)
+        bad = []
+        # the forms readers see alone / at a word end ("base" only when the
+        # font has no separate isolated form)
+        forms = ["isol", "fina"] if self.glyph_for(r["cp"], "isol") else ["base", "fina"]
+        for form in forms:
+            if form not in r.get("forms", ALL_FORMS):
+                continue
+            have = self.letter_contours(r["cp"], form)
+            src = self.glyph_for(tpl, form)
+            tcs = self.letter_contours(tpl, form)
+            if not have or not src or not tcs:
+                continue
+            if self.split_marks(tcs)[1] and form != "base":
+                rd = r.get("remove_dots", False)
+                rd = rd.get(form, True) if isinstance(rd, dict) else rd
+                if not rd:
+                    continue
+            saved = {k: list(v) for k, v in self._notes.items()}
+            try:
+                cand = self._build(dict(r, template=tpl), src, form, tcs)
+            except Exception:
+                cand = None
+            self._notes = saved
+            if not cand or len(cand) <= nv:
+                continue
+            want = ol.union_bounds(cand[-nv:])
+            body, marks = self.split_marks(have, factor=6.0)
+            tmarks = self.split_marks(tcs, factor=6.0)[1]
+            marks = [m for m in marks if not any(m.same_shape(t) and abs(m.center[0] - t.center[0]) < 2
+                                                 and abs(m.center[1] - t.center[1]) < 2 for t in tmarks)]
+            if not marks:
+                continue
+            got = ol.union_bounds(marks)
+            bb = ol.union_bounds(body) or got
+            dx = abs((got[0] + got[2]) / 2 - (want[0] + want[2]) / 2)
+            # designs differ (v over the head or over the bowl); only a v far
+            # away from where it belongs – more than half the em and most of
+            # the letter's width – is treated as an error
+            if os.environ.get("KURDIFONT_DEBUG"):
+                self.log(f"audit {chr(r['cp'])} {form}: dx={dx:.0f} width={bb[2] - bb[0]:.0f}")
+            if dx > max(0.5 * self.upm, 0.6 * (bb[2] - bb[0]), 3 * self.dot_size):
+                bad.append(form)
+        return ", ".join(bad)
+
     def _dotted_kurdish_yeh(self) -> bool:
         """True when the font's own ی (U+06CC) shows the dots of ي in its
         isolated/final form – wrong for Kurdish and Persian."""
@@ -644,6 +699,11 @@ class Converter:
                 else:
                     tr = ol.top_region(body, 0.04 * self.upm)
                     x = tr[0]
+                    if form == "fina":
+                        # keep clear of the join: the letter before may carry
+                        # dots of its own right there (تێ, نێ)
+                        bb = ol.union_bounds(body)
+                        x = min(x, bb[2] - half - 1.0 * self.v_w)
                     sky = ol.skyline(body, x - half, x + half, "above")
                     y = (sky if sky is not None else tr[1]) + self.gap_above * self.opt.v_gap
                 return body + self._v_at(x, y)
@@ -845,18 +905,40 @@ class Converter:
         self.report.profile = ("Legacy " + self.opt.legacy.upper() if self.opt.legacy
                                else "Persian (Farsi)" if persian else "Arabic")
         repaired = set()
-        if (not self.opt.only or 0x06CC in self.opt.only) and self._dotted_kurdish_yeh():
-            # rebuild ی: drop the font's dotted one (and its legacy presentation forms)
-            repaired.add(0x06CC)
-            for cp in (0x06CC, *PRESENTATION_FORMS.get(0x06CC, {}).values()):
-                self.cmap.pop(cp, None)
-                orig_cmap.pop(cp, None)
-                if cp != 0x06CC:
+        repair_body: Dict[int, int] = {}
+
+        def drop(cp):
+            """Forget the font's own version of a letter so that it is rebuilt."""
+            repaired.add(cp)
+            for c in (cp, *PRESENTATION_FORMS.get(cp, {}).values()):
+                self.cmap.pop(c, None)
+                orig_cmap.pop(c, None)
+                if c != cp:
                     for t in self.font["cmap"].tables:
                         if t.isUnicode():
-                            t.cmap.pop(cp, None)
+                            t.cmap.pop(c, None)
+
+        if (not self.opt.only or 0x06CC in self.opt.only) and self._dotted_kurdish_yeh():
+            drop(0x06CC)
             self.report.warnings.append(
                 "ی: the font's own ی had the two dots of ي at the end of words – rebuilt dotless")
+        for r in RECIPES:
+            if r["kind"] == "v" and r["cp"] in self.cmap and (
+                    not self.opt.only or r["cp"] in self.opt.only):
+                bad = self._misplaced_v(r, orig_cmap)
+                if bad:
+                    # keep the letter body the font itself chose (e.g. its long
+                    # ى for ێ), only the v is placed anew
+                    seq = self.decomp.get(self.cmap[r["cp"]])
+                    if seq:
+                        body_cp = next((c for c, g in sorted(orig_cmap.items())
+                                        if g == seq[0] and 0x0620 <= c <= 0x06FF), None)
+                        if body_cp:
+                            repair_body[r["cp"]] = body_cp
+                    drop(r["cp"])
+                    self.report.warnings.append(
+                        f"{chr(r['cp'])}: the font's own v sat far from the letter ({bad}) – rebuilt")
+        self._repaired = repaired
         for r in RECIPES:
             cp, ch = r["cp"], chr(r["cp"])
             if self.opt.only and cp not in self.opt.only:
@@ -867,7 +949,13 @@ class Converter:
             if cp in self.cmap:
                 self.report.letters.append(LetterReport(ch, cp, "exists"))
                 continue
-            if cp in repaired and 0x064A in orig_cmap:
+            if cp in repair_body and repair_body[cp] != r["template"]:
+                r = dict(r, template=repair_body[cp])
+                if repair_body[cp] == 0x0649 and 0x064A in orig_cmap:
+                    # ى joins like ي but has no dots: the joined forms of ێ
+                    # (which keep two dots) come from ي
+                    r["sources"] = {"init": (0x064A, "init"), "medi": (0x064A, "medi")}
+            if cp == 0x06CC and cp in repaired and 0x064A in orig_cmap:
                 # the font's ی behaves like its ي: rebuild every form from ي
                 # (its own joining behaviour), only the dots below are removed
                 r = dict(r, template=0x064A, sources={})
@@ -933,7 +1021,8 @@ class Converter:
             self.letter_forms[cp] = got
             self.report.letters.append(LetterReport(
                 ch, cp, "added", glyphs=[n for n, *_ in self.new[start:]],
-                notes=(["repaired: dots below removed"] if cp in repaired else [])
+                notes=([("repaired: dots below removed" if cp == 0x06CC else "repaired: v mark re-placed")]
+                       if cp in repaired else [])
                 + self._notes.get(cp, [])))
 
         self._digits()
@@ -1221,8 +1310,12 @@ class Converter:
         if not self.opt.fix_vmetrics or "OS/2" not in self.font:
             return
         os2 = self.font["OS/2"]
-        ymax = max(b[1][3] for b in self.bounds_change.values() if b[1])
-        ymin = min(b[1][1] for b in self.bounds_change.values() if b[1])
+        # main letter forms only: a rare stylistic/contextual alternate (e.g. the
+        # lam of a special Allah ligature) must not change every line's spacing
+        main = [b for n, b in self.bounds_change.items() if b[1] and ".alt" not in n] or \
+            [b for b in self.bounds_change.values() if b[1]]
+        ymax = max(b[1][3] for b in main)
+        ymin = min(b[1][1] for b in main)
         if ymax > os2.usWinAscent:
             self.report.warnings.append(
                 f"usWinAscent raised {os2.usWinAscent} → {int(math.ceil(ymax))} to avoid clipping on Windows")
