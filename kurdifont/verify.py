@@ -84,6 +84,9 @@ def verify(original: str, converted: str, instance=None, legacy=False,
         before = old(s, "ar")
         if any(g[0] == 0 for g in before):
             continue        # text the original font could not show anyway
-        if before != new(s, "ar"):
+        # glyphs and mark positions must match; advances may differ where the
+        # converter spaced colliding letters apart
+        if [(g[0], g[2], g[3], g[4]) for g in before] != \
+                [(g[0], g[2], g[3], g[4]) for g in new(s, "ar")]:
             problems.append(f"Arabic rendering changed for: {s}")
     return problems

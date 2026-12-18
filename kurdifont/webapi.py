@@ -17,7 +17,7 @@ from .webfont import autohint, export_web
 def options_from(o: dict, donor_path: str = "") -> Options:
     return Options(suffix=o.get("suffix") or "Kurdish", family_name=o.get("family") or None,
                    keheh=o.get("keheh", "auto"), kurdish_heh=o.get("heh", "locl"),
-                   arabic_yeh=o.get("yeh", "locl"),
+                   arabic_yeh=o.get("yeh", "locl"), fix_collisions=o.get("collide", True),
                    latin=o.get("latin", True), keep_variable=o.get("variable", True),
                    rename=o.get("rename", True), legacy=o.get("legacy") or None,
                    donor=donor_path or None, v_scale=float(o.get("vscale", 1)),

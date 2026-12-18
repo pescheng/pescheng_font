@@ -36,6 +36,7 @@ class Options:
     v_gap: float = 1.0                      # distance of the v from the letter (×)
     rename: bool = True
     kurdish_heh: str = "locl"               # locl | always | off
+    fix_collisions: bool = True             # space letters whose strokes reach into the one before
     arabic_yeh: str = "locl"                # Arabic ي shown as Kurdish ی: locl | always | off
     replace_family: Optional[str] = None    # with family_name: only this part of the old name is replaced
     latin: bool = True                      # Kurmanji Latin ç ê î ş û
@@ -1048,9 +1049,16 @@ class Converter:
         for st, base, form in self.explicit_forms:
             set_one_to_one(st, base, form)
         self._legacy_presentation_forms()
+        self._no_joining_forms_for_right_joiners()
         self._kurdish_heh()
         self._kurdish_yeh()
         self._fix_vmetrics()
+        if self.opt.fix_collisions:
+            from .collisions import add_collision_kerning
+            n = add_collision_kerning(self)
+            if n:
+                self.report.warnings.append(
+                    f"{n} letter pairs spaced apart: strokes of the font reached into the letter before")
         if self.variable:
             self._add_variations()
         self.report.new_glyph_count = len(self.new)
@@ -1258,6 +1266,38 @@ class Converter:
         if "GDEF" in self.font and self.font["GDEF"].table.GlyphClassDef:
             pass
 
+    def _no_joining_forms_for_right_joiners(self):
+        """ە ڕ ژ ۆ never connect to the next letter. HarfBuzz/DirectWrite know
+        that from Unicode, but some layout engines (Adobe's composer in
+        Photoshop/Illustrator) apply any 'init'/'medi' substitution the font
+        offers – a copied ه then joins the next letter (دەکا → دهکا)."""
+        gsub = self.font.get("GSUB")
+        if gsub is None:
+            return
+        from .layout import real_subtables
+        t = gsub.table
+        jl = {i for fr in t.FeatureList.FeatureRecord if fr.FeatureTag in ("init", "medi")
+              for i in fr.Feature.LookupListIndex}
+        glyphs = set()
+        for r in RECIPES:
+            if tuple(r.get("forms", ALL_FORMS)) != ("base", "isol", "fina"):
+                continue
+            got = self.letter_forms.get(r["cp"])
+            if got:
+                glyphs |= set(got.values())
+        if not glyphs:
+            return
+        removed = 0
+        for i in jl:
+            for st in real_subtables(t.LookupList.Lookup[i]):
+                m = getattr(st, "mapping", None)
+                if isinstance(m, dict):
+                    for g in glyphs & set(m):
+                        del m[g]
+                        removed += 1
+        if removed:
+            self.log(f"removed {removed} initial/medial substitutions of right-joining letters")
+
     def _legacy_presentation_forms(self):
         if not self.opt.legacy_forms:
             return
@@ -1350,6 +1390,8 @@ class Converter:
                 continue
             if rec.nameID in (6, 20):
                 s2 = s.replace(old_ps_fam, new_ps_fam, 1)
+                if s2 != s:      # "Pescheng02--Style" (odd source names) -> "Pescheng02-Style"
+                    s2 = re.sub(r"-{2,}", "-", re.sub(r"[^A-Za-z0-9-]", "", s2)).strip("-")[:63]
             else:
                 s2 = s.replace(old_fam, new_fam).replace(old_ps_fam, new_ps_fam) \
                     if rec.nameID == 3 else s.replace(old_fam, new_fam)

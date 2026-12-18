@@ -68,6 +68,8 @@ def main(argv=None) -> int:
                    help="draw Arabic ي as Kurdish ی (no dots at word end): locl = Kurdish-tagged text (default)")
     p.add_argument("--naming", choices=["pescheng", "suffix"], default="pescheng",
                    help="pescheng (default): Pescheng 01, 02, … in order; suffix: '<family> Kurdish'")
+    p.add_argument("--no-collision-fix", action="store_true",
+                   help="do not space apart letters whose strokes reach into the letter before")
     p.add_argument("--no-latin", action="store_true", help="do not add Kurmanji Latin ç ê î ş û")
     p.add_argument("--allow-restricted", action="store_true",
                    help="convert even if the font's licence flags forbid it (only for your own fonts)")
@@ -106,7 +108,8 @@ def main(argv=None) -> int:
                   only={ord(c) for c in a.only} if a.only else None,
                   legacy_forms=not a.no_legacy_forms, fix_vmetrics=not a.no_vmetrics_fix,
                   v_scale=a.v_scale, v_gap=a.v_gap, rename=not a.keep_names,
-                  kurdish_heh=a.kurdish_heh, arabic_yeh=a.arabic_yeh, latin=not a.no_latin,
+                  kurdish_heh=a.kurdish_heh, arabic_yeh=a.arabic_yeh,
+                  fix_collisions=not a.no_collision_fix, latin=not a.no_latin,
                   allow_restricted=a.allow_restricted,
                   donor=a.donor, donor_letters=a.donor_letters, keep_variable=not a.static,
                   legacy=a.legacy)

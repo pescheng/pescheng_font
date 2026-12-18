@@ -120,6 +120,21 @@ def test_pescheng_numbering(tmp_path):
     assert r3["family"] == "Tajawal Kurdish"
 
 
+def test_right_joiners_have_no_initial_forms(converted):
+    """ە must not join the next letter, even in Photoshop (which applies any
+    'init' substitution the font offers)."""
+    out, _ = converted
+    f = TTFont(out)
+    ae = f.getBestCmap()[0x06D5]
+    t = f["GSUB"].table
+    joining = {i for fr in t.FeatureList.FeatureRecord if fr.FeatureTag in ("init", "medi")
+               for i in fr.Feature.LookupListIndex}
+    for i in joining:
+        for st in t.LookupList.Lookup[i].SubTable:
+            st = getattr(st, "ExtSubTable", st)
+            assert ae not in (getattr(st, "mapping", None) or {})
+
+
 def test_restricted_font_is_refused(tmp_path):
     f = TTFont(TAJAWAL)
     f["OS/2"].fsType = 2

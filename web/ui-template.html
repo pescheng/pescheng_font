@@ -426,6 +426,7 @@ input[type=range]{width:100%;accent-color:var(--cr2)}
     <label class="tg"><span class="ico" style="font-family:var(--spec);font-size:17px">ھ</span><span>ه ی کوردی وەک ھ (تەنها لە دەقی کوردیدا)</span><input type="checkbox" id="heh" checked></label>
     <label class="tg"><span class="ico"><svg class="i"><use href="#i-layers"/></svg></span><span>پاراستنی فۆنتی گۆڕاو (variable)</span><input type="checkbox" id="variable" checked></label>
     <label class="tg"><span class="ico" style="font-size:14px">ş</span><span>پیتی لاتینیی کورمانجی</span><input type="checkbox" id="latin" checked></label>
+    <label class="tg"><span class="ico"><svg class="i"><use href="#i-sliders"/></svg></span><span>دوورخستنەوەی پیتە پێکەوەنووساوەکان (فۆنتی طویل)</span><input type="checkbox" id="collide" checked></label>
     <label class="tg"><span class="ico"><svg class="i"><use href="#i-spark"/></svg></span><span>گۆڕینی ناوی فۆنت</span><input type="checkbox" id="rename" checked></label>
     <label class="tg loc-only hide"><span class="ico"><svg class="i"><use href="#i-shield"/></svg></span><span>Hinting بۆ Windows</span><input type="checkbox" id="autohint"></label>
     <details class="adv"><summary>وردەکاری</summary>
@@ -647,7 +648,7 @@ function saveNames(n){ try { localStorage.setItem(NKEY, JSON.stringify(n || {}))
 function opts(allow){
   return {suffix: $('suffix').value.trim(), family: $('family').value.trim(), keheh: $('keheh').value,
     heh: $('heh').checked ? 'locl' : 'off', yeh: $('yeh').value,
-    naming: $('naming').value, numbering: MODE === 'local' ? null : loadNames(), latin: $('latin').checked, variable: $('variable').checked,
+    naming: $('naming').value, numbering: MODE === 'local' ? null : loadNames(), latin: $('latin').checked, collide: $('collide').checked, variable: $('variable').checked,
     rename: $('rename').checked, legacy: $('legacy').value, vscale: +$('vscale').value, vgap: +$('vgap').value,
     autohint: $('autohint').checked, allow: !!allow};
 }
