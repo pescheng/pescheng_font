@@ -37,10 +37,13 @@ def _shaper(path, variations=None):
 
 def _glyph_at(shaped, cluster):
     """Glyph id of the character at index *cluster*."""
-    for g in shaped:
-        if g[4] == cluster:
-            return g[0]
-    return None
+    cl = [g for g in shaped if g[4] == cluster]
+    if not cl:
+        return None
+    # decomposed fonts: the cluster holds the letter body plus dot marks
+    # (zero advance); the body is the glyph that carries the joining form
+    body = [g for g in cl if g[1] != 0]
+    return (body or cl)[0][0]
 
 
 def verify(original: str, converted: str, instance=None, legacy=False,

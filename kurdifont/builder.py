@@ -172,7 +172,10 @@ class Converter:
             ", ".join(f"{k}={v:g}" for k, v in loc.items()) + ")")
 
     def contours(self, g: str) -> List[ol.Contour]:
-        return ol.glyph_contours(self.gs, g)
+        cache = self.__dict__.setdefault("_contour_cache", {})
+        if g not in cache:
+            cache[g] = ol.normalize_winding(ol.glyph_contours(self.gs, g))
+        return list(cache[g])
 
     # -- letters: layout glyph + visible outline --------------------------
     def _build_decomp(self):
@@ -278,11 +281,14 @@ class Converter:
         main = max(contours, key=lambda c: abs(c.area))
         positive = main.area > 0
         mb = main.bounds
+        # heavy fonts with a small em (e.g. 700 units) have big dots: a merged
+        # pair of dots can be wider than a fixed share of the em
+        lim = max(maxdim * self.upm, 2.6 * getattr(self, "dot_size", 0))
         body, marks = [], []
         for c in contours:
             filled = (c.area > 0) == positive
             small = (abs(c.area) <= factor * self.dot_area and
-                     max(c.width, c.height) <= maxdim * self.upm)
+                     max(c.width, c.height) <= lim)
             if c is not main and filled and small:
                 if inside_main:
                     cx, cy = c.center
@@ -695,7 +701,7 @@ class Converter:
         h = b[3] - b[1]
         t = self.stroke
         pts = [(x, y) for x, y in ol.sample_points(body) if y >= b[3] - 0.3 * h]
-        binw = max(t / 2, 4)
+        binw = max(min(t, self.dot_size) / 3, 4)
         env: Dict[int, float] = {}
         for x, y in pts:
             k = int(x // binw)
@@ -705,7 +711,7 @@ class Converter:
         if not sel:
             return None
         span = max(x for x, _ in sel) - min(x for x, _ in sel)
-        if span < 2.5 * t:
+        if span < min(2.5 * t, 0.3 * h):
             return None
         n = len(sel)
         mx = sum(x for x, _ in sel) / n
@@ -714,6 +720,21 @@ class Converter:
         a = sum((x - mx) * (y - my) for x, y in sel) / sxx
         a = max(min(a, 1.2), -1.2)
         return min(x for x, _ in sel), max(x for x, _ in sel), a, sel, binw
+
+    def _arm_thickness(self, body, fit) -> float:
+        """Thickness of the kaf's top stroke (heavy fonts: thinner than tatweel)."""
+        xa, xb, a, sel, binw = fit
+        pts = ol.sample_points(body, max(binw / 3, 2))
+        vals = []
+        for x, top in sel[len(sel) // 5: len(sel) - len(sel) // 5 or None]:
+            ys = [py for px, py in pts if abs(px - x) <= binw / 2 and py < top - 0.08 * self.dot_size]
+            if ys:
+                vals.append(top - max(ys))
+        if not vals:
+            return self.stroke
+        vals.sort()
+        v = vals[len(vals) // 2] * math.cos(math.atan(a))
+        return max(0.35 * self.stroke, min(self.stroke, v))
 
     def _kaf_init_slope(self):
         if not hasattr(self, "_kaf_slope"):
@@ -724,6 +745,7 @@ class Converter:
                 fit = self._envelope_line(body)
                 if fit:
                     self._kaf_slope = (fit[2], fit[1] - fit[0])
+                    self._kaf_arm = self._arm_thickness(body, fit)
         return self._kaf_slope
 
     def _gaf_bar(self, body) -> ol.Contour:
@@ -740,8 +762,10 @@ class Converter:
             near = [y for x, y in sel if abs(x - x0) <= binw * 2]
             ytop_at_x0 = max(near) if near else sel[0][1]
             clearance = max(y - a * (x - x0) for x, y in sel if x >= x0 - binw)
+            th = self._arm_thickness(body, fit)
+            gap = min(gap, max(self.gap_above, 0.3 * self.dot_size) + 0.35 * th)
             y0 = max(ytop_at_x0, clearance) + gap
-            return ol.orient_like([ol.bar(x0, y0, length, t, ang)], self.sign)[0]
+            return ol.orient_like([ol.bar(x0, y0, length, th, ang)], self.sign)[0]
         # only a stem at the top: a stroke above it, slanted like the font's
         # own initial kaf (so it reads as gaf, not as a fatha)
         top = ol.top_region(body, 0.04 * self.upm)
@@ -749,19 +773,35 @@ class Converter:
         if slope and abs(slope[0]) > 0.15:
             a, span = slope
             ang = math.degrees(math.atan(a))
-            length = max(3.0 * t, 0.7 * span / math.cos(math.radians(ang)))
+            th = getattr(self, "_kaf_arm", t)
+            gap = min(gap, max(self.gap_above, 0.3 * self.dot_size) + 0.35 * th)
+            length = max(2.4 * th, 0.6 * span / math.cos(math.radians(ang)))
             dx = length * math.cos(math.radians(ang))
             x0 = top[0] - dx / 2
-            y0 = top[1] + gap
-            bar = ol.bar(x0, y0, length, t, ang)
-            # ensure clearance over the stem
-            sky = ol.skyline(body, bar.bounds[0], bar.bounds[2], "above")
-            if sky is not None and bar.bounds[1] < sky + gap:
-                bar = bar.translated(0, sky + gap - bar.bounds[1])
+            bar = ol.bar(x0, top[1] + gap, length, th, ang)
+            # clearance measured along the slanted stroke, not over its box
+            pts = ol.sample_points(body, 6)
+            bb = bar.bounds
+            def ylow(x):
+                return (top[1] + gap) + a * (x - x0)
+            need = max([0.0] + [y + gap - ylow(x) for x, y in pts if bb[0] <= x <= bb[2]])
+            if need > 0:
+                bar = bar.translated(0, need)
             return ol.orient_like([bar], self.sign)[0]
-        length = max(3.2 * t, 0.45 * (b[2] - b[0]))
+        # straight stem (geometric / Kufi kafs): a flat stroke over the letter,
+        # drawn like a dot-weight stroke at dot distance – never a full-weight
+        # slab floating far above (heavy fonts have a very thick tatweel)
+        th = max(0.45 * t, min(t, 0.8 * self.dot_size))
+        gap = max(self.gap_above, 0.3 * self.dot_size)
+        w = b[2] - b[0]
+        length = min(max(2.4 * th, 0.6 * w), 0.95 * w)
         x0 = top[3] - length if top[0] > (b[0] + b[2]) / 2 else top[2]
-        return ol.orient_like([ol.bar(x0, top[1] + gap, length, t, 0)], self.sign)[0]
+        x0 = min(max(x0, b[0]), b[2] - length)
+        bar = ol.bar(x0, top[1] + gap, length, th, 0)
+        sky = ol.skyline(body, bar.bounds[0], bar.bounds[2], "above")
+        if sky is not None and bar.bounds[1] < sky + gap:
+            bar = bar.translated(0, sky + gap - bar.bounds[1])
+        return ol.orient_like([bar], self.sign)[0]
 
     def _derive_lam_ligatures(self, r: dict, alef_family: Set[str]):
         for lam_src in [s for s, m in list(self.M.items()) if r["name"] in m]:

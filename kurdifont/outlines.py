@@ -111,6 +111,46 @@ def glyph_contours(glyphset, name: str) -> List[Contour]:
     return split_contours(pen.value)
 
 
+def _inside(pt, poly) -> bool:
+    x, y = pt
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-9) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def normalize_winding(contours: Sequence[Contour]) -> List[Contour]:
+    """Give every contour the direction its role needs: outlines one way, holes
+    the other. Some fonts draw dots (or other separate parts) with the winding
+    of a hole; they still render filled, but would be mistaken for counters.
+    A contour counts as a hole only when it lies completely inside another."""
+    cs = list(contours)
+    if len(cs) < 2:
+        return cs
+    sign = main_sign(cs)
+    polys = [sample_points([c], 20.0) for c in cs]
+    out = []
+    for i, c in enumerate(cs):
+        b = c.bounds
+        depth = 0
+        for j, d in enumerate(cs):
+            if i == j or abs(d.area) <= abs(c.area):
+                continue
+            db = d.bounds
+            if not (db[0] <= b[0] and db[1] <= b[1] and b[2] <= db[2] and b[3] <= db[3]):
+                continue
+            if polys[i] and all(_inside(p, polys[j]) for p in polys[i][::3]):
+                depth += 1
+        want = sign if depth % 2 == 0 else -sign
+        out.append(c if (c.area > 0) == (want > 0) or c.area == 0 else c.reversed())
+    return out
+
+
 def union_bounds(contours: Iterable[Contour]) -> Optional[Box]:
     bs = [c.bounds for c in contours]
     if not bs:
