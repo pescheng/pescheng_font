@@ -72,6 +72,54 @@ def test_names_and_license(converted):
     assert rep.license.kind.startswith("SIL Open Font License")
 
 
+def test_arabic_yeh_dotless_in_kurdish(converted):
+    out, _ = converted
+    assert any("06CC" in g for g in shape(out, "بي", "ckb"))
+    assert not any("06CC" in g for g in shape(out, "بي", "ar"))
+
+
+def test_dotted_kurdish_yeh_is_repaired(tmp_path):
+    """A font whose ی is just its ي (dots at the end of words) gets a dotless ی."""
+    bad = str(tmp_path / "Dotted.ttf")
+    f = TTFont(TAJAWAL)
+    for t in f["cmap"].tables:
+        if t.isUnicode():
+            t.cmap[0x06CC] = t.cmap[0x064A]
+    f.save(bad)
+    out = str(tmp_path / "Fixed.ttf")
+    rep = convert(bad, out, Options(latin=False), log=lambda *a: None)
+    assert [l.status for l in rep.letters if l.cp == 0x06CC] == ["added"]
+    fixed = TTFont(out)
+    gs, cmap = fixed.getGlyphSet(), fixed.getBestCmap()
+
+    def contours(name):
+        from fontTools.pens.recordingPen import DecomposingRecordingPen
+        p = DecomposingRecordingPen(gs)
+        gs[name].draw(p)
+        return sum(op == "closePath" for op, _ in p.value)
+    assert contours(cmap[0x06CC]) == contours(cmap[0x0649])        # like ى: no dots
+    assert contours(shape(out, "بی")[0]) < contours(shape(out, "بي", "ar")[0])
+
+
+def test_pescheng_numbering(tmp_path):
+    from kurdifont.webapi import convert_api
+    store = {}
+    r1 = convert_api({"numbering": store, "latin": False}, TAJAWAL, "Tajawal-Regular.ttf",
+                     out_dir=str(tmp_path / "a"))
+    assert r1["family"] == "Pescheng 01" and r1["outname"] == "Pescheng01-Regular.ttf"
+    store = r1["numbering"]
+    store["map"]["otherfamily"] = 1
+    store["map"]["tajawal"] = 2
+    r2 = convert_api({"numbering": store, "latin": False}, TAJAWAL, "Tajawal-Regular.ttf",
+                     out_dir=str(tmp_path / "b"))
+    assert r2["family"] == "Pescheng 02"        # the same family keeps its number
+    name = TTFont(r2["paths"]["font"])["name"]
+    assert name.getDebugName(6) == "Pescheng02-Regular"
+    r3 = convert_api({"naming": "suffix", "latin": False}, TAJAWAL, "Tajawal-Regular.ttf",
+                     out_dir=str(tmp_path / "c"))
+    assert r3["family"] == "Tajawal Kurdish"
+
+
 def test_restricted_font_is_refused(tmp_path):
     f = TTFont(TAJAWAL)
     f["OS/2"].fsType = 2
@@ -157,6 +205,6 @@ def test_desktop_server_end_to_end():
                        "font": base64.b64encode(open(TAJAWAL, "rb").read()).decode()}).encode()
     r = json.loads(urllib.request.urlopen(urllib.request.Request(url + "/api/convert", body)).read())
     httpd.shutdown()
-    assert r["r"]["family"] == "Tajawal Kurdish" and r["r"]["count"] > 30
+    assert r["r"]["family"].startswith("Pescheng ") and r["r"]["count"] > 30
     font = TTFont(io.BytesIO(base64.b64decode(r["files"]["font"])))
     assert all(ord(c) in font.getBestCmap() for c in KURDISH)

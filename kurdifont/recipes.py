@@ -44,8 +44,11 @@ RECIPES = [
                 "init": "above_dots", "medi": "above_dots"}),
     # --- shapes reused --------------------------------------------------------
     dict(cp=0x06D5, name="ae", kind="copy", template=0x0647, forms=RIGHT_JOINING),
-    dict(cp=0x06CC, name="farsi_yeh", kind="copy", template=0x0649,
-         sources={"init": (0x064A, "init"), "medi": (0x064A, "medi")}),
+    # ی: dotless in isolated/final. Made from ى; fonts without ى use ي with the
+    # two dots below removed. A font whose own ی is dotted is repaired the same way.
+    dict(cp=0x06CC, name="farsi_yeh", kind="copy", template=(0x0649, 0x064A),
+         sources={"init": (0x064A, "init"), "medi": (0x064A, "medi")},
+         strip_below=("base", "isol", "fina")),
     # ھ: two-eyed heh. Isolated/final are made from the initial/medial heh with
     # the left connecting stroke trimmed off.
     dict(cp=0x06BE, name="heh_doachashmee", kind="copy", template=0x0647,

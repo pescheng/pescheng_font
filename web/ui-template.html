@@ -205,6 +205,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
           <div id="m-files"></div>
           <button type="button" id="m-css">کۆپیکردنی CSS<small>@font-face</small></button>
           <button type="button" id="m-rep">ڕاپۆرتی ورد</button>
+          <button type="button" id="m-names">ڕیزبەندیی Pescheng لە ٠١ ەوە<small>Pescheng 01</small></button>
           <button type="button" id="m-reset">دەستپێکردنەوە</button>
         </div></div>
     </div>
@@ -408,7 +409,18 @@ input[type=range]{width:100%;accent-color:var(--cr2)}
         <option value="arabic">وەک ك ی عەرەبی</option>
         <option value="persian">فارسی (بێ هەمزەی ناوەوە)</option></select></div>
         <span class="ico" aria-hidden="true" style="font-family:var(--spec)">ک</span></div></div>
-    <div class="fld"><span>ناوی فۆنتی نوێ</span><input class="inp" id="family" placeholder="خۆکار: ناوی فۆنت + Kurdish" autocomplete="off"></div>
+    <div class="fld"><span>ي ی عەرەبی لە کۆتایی وشەدا</span>
+      <div class="selrow"><div class="sel"><select id="yeh" aria-label="ي ی عەرەبی لە کۆتایی وشەدا">
+        <option value="locl">بێ خاڵ لە دەقی کوردیدا (پێشنیارکراو)</option>
+        <option value="always">هەمیشە بێ خاڵ (فۆتۆشۆپ، ئیلەستریتەر…)</option>
+        <option value="off">وەک خۆی بمێنێتەوە</option></select></div>
+        <span class="ico" aria-hidden="true" style="font-family:var(--spec)">ی</span></div></div>
+    <div class="fld"><span>ناونانی فۆنتی نوێ</span>
+      <div class="selrow"><div class="sel"><select id="naming" aria-label="ناونانی فۆنتی نوێ">
+        <option value="pescheng">Pescheng 01، 02، 03… بە ڕیزبەندی</option>
+        <option value="suffix">ناوی ئەسڵی + Kurdish</option></select></div>
+        <span class="ico" aria-hidden="true" style="font-size:12px;font-weight:800;direction:ltr">01</span></div></div>
+    <div class="fld"><span>ناوی دەستی (ئارەزوومەندانە)</span><input class="inp" id="family" placeholder="بەتاڵ = ناونانی سەرەوە" autocomplete="off"></div>
 
     <div class="ph" style="margin-top:6px"><h2>هەڵبژاردەی پێشکەوتوو</h2><svg class="i"><use href="#i-sliders"/></svg></div>
     <label class="tg"><span class="ico" style="font-family:var(--spec);font-size:17px">ھ</span><span>ه ی کوردی وەک ھ (تەنها لە دەقی کوردیدا)</span><input type="checkbox" id="heh" checked></label>
@@ -626,10 +638,16 @@ addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('veil').c
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); depth = 0; $('veil').classList.remove('on'); if (e.dataTransfer.files.length) { go('v-convert'); pick(e.dataTransfer.files); } });
 
+/* ---------------- Pescheng numbering (web: kept in this browser; desktop: by the app) ---------------- */
+const NKEY = 'pescheng-font-names';
+function loadNames(){ try { return JSON.parse(localStorage.getItem(NKEY) || '{}'); } catch (e) { return {}; } }
+function saveNames(n){ try { localStorage.setItem(NKEY, JSON.stringify(n || {})); } catch (e) {} }
+
 /* ---------------- convert ---------------- */
 function opts(allow){
   return {suffix: $('suffix').value.trim(), family: $('family').value.trim(), keheh: $('keheh').value,
-    heh: $('heh').checked ? 'locl' : 'off', latin: $('latin').checked, variable: $('variable').checked,
+    heh: $('heh').checked ? 'locl' : 'off', yeh: $('yeh').value,
+    naming: $('naming').value, numbering: MODE === 'local' ? null : loadNames(), latin: $('latin').checked, variable: $('variable').checked,
     rename: $('rename').checked, legacy: $('legacy').value, vscale: +$('vscale').value, vgap: +$('vgap').value,
     autohint: $('autohint').checked, allow: !!allow};
 }
@@ -659,6 +677,7 @@ $('askno').addEventListener('click', () => { $('ask').close(); status('وەست�
 async function show(m){
   const r = m.r;
   current = m;
+  if (MODE !== 'local' && r.numbering) saveNames(r.numbering);
   famNew = await addFont(m.files.font.buffer.slice(0));
   statusOf = Object.fromEntries(r.letters.map(l => [l.ch, l.st]));
   paintFonts(); glyphs(); forms();
@@ -708,6 +727,12 @@ document.addEventListener('click', closeMenus);
 $('m-css').addEventListener('click', () => current ? copy(current.files.css) : status('سەرەتا فۆنتێک بگۆڕە.', 'bad'));
 $('m-rep').addEventListener('click', () => { if (current) { $('rep').open = true; $('rep').scrollIntoView({behavior: 'smooth'}); } });
 $('m-reset').addEventListener('click', () => location.reload());
+$('m-names').addEventListener('click', async () => {
+  closeMenus();
+  if (MODE === 'local') { try { await fetch('/api/names', {method: 'POST', body: JSON.stringify({reset: true})}); } catch (e) {} }
+  else saveNames({});
+  status('ڕیزبەندی سفر کرایەوە — فۆنتی داهاتوو دەبێتە Pescheng 01.', 'ok');
+});
 document.querySelectorAll('input[name=fmt]').forEach(i => i.addEventListener('change', fmtLabel));
 
 /* ---------------- history ---------------- */

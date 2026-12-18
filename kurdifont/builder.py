@@ -35,6 +35,8 @@ class Options:
     v_gap: float = 1.0                      # distance of the v from the letter (×)
     rename: bool = True
     kurdish_heh: str = "locl"               # locl | always | off
+    arabic_yeh: str = "locl"                # Arabic ي shown as Kurdish ی: locl | always | off
+    replace_family: Optional[str] = None    # with family_name: only this part of the old name is replaced
     latin: bool = True                      # Kurmanji Latin ç ê î ş û
     allow_restricted: bool = False          # user confirms they have permission
     donor: Optional[str] = None             # font to borrow letters from
@@ -99,7 +101,7 @@ class Converter:
             raise ConversionError("Only TrueType (glyf) and CFF fonts are supported "
                                   "(CFF2 variable fonts: instance them first).")
         self.gs = self.font.getGlyphSet()
-        self.cmap = self.font.getBestCmap() or {}
+        self.cmap = dict(self.font.getBestCmap() or {})
         self.upm = self.font["head"].unitsPerEm
         self.forms = FormIndex(self.font)
         self._build_decomp()
@@ -547,6 +549,38 @@ class Converter:
         dx = -(cut - b[0])
         return [c.translated(dx, 0) for c in out], dx
 
+    def _marks_below(self, cs):
+        """(body + marks kept, marks under the letter) – e.g. the two dots of ي."""
+        body, marks = self.split_marks(cs)
+        if not marks or not body:
+            return cs, []
+        bb = ol.union_bounds(body)
+        mid = (bb[1] + bb[3]) / 2
+        below = [m for m in marks if m.center[1] < mid]
+        if not below:
+            return cs, []
+        keep = [c for c in cs if all(c is not m for m in below)]
+        return keep, below
+
+    def _strip_marks_below(self, cs):
+        return self._marks_below(cs)[0]
+
+    def _dotted_kurdish_yeh(self) -> bool:
+        """True when the font's own ی (U+06CC) shows the dots of ي in its
+        isolated/final form – wrong for Kurdish and Persian."""
+        if 0x06CC not in self.cmap:
+            return False
+        for form in ("isol", "fina", "base"):
+            cs = self.letter_contours(0x06CC, form)
+            if not cs:
+                continue
+            _, below = self._marks_below(cs)
+            if below:
+                n = sum(abs(m.area) for m in below) / self.dot_area
+                if 1.2 <= n <= 3.5:
+                    return True
+        return False
+
     def _note(self, r, msg):
         notes = self._notes.setdefault(r["cp"], [])
         if msg not in notes:
@@ -557,6 +591,8 @@ class Converter:
             return None
         kind = r["kind"]
         if kind == "copy":
+            if form in r.get("strip_below", ()):
+                return self._strip_marks_below(cs)
             return cs
 
         if kind == "redot":
@@ -768,6 +804,19 @@ class Converter:
         persian = 0x06CC in orig_cmap and 0x06A9 in orig_cmap
         self.report.profile = ("Legacy " + self.opt.legacy.upper() if self.opt.legacy
                                else "Persian (Farsi)" if persian else "Arabic")
+        repaired = set()
+        if (not self.opt.only or 0x06CC in self.opt.only) and self._dotted_kurdish_yeh():
+            # rebuild ی: drop the font's dotted one (and its legacy presentation forms)
+            repaired.add(0x06CC)
+            for cp in (0x06CC, *PRESENTATION_FORMS.get(0x06CC, {}).values()):
+                self.cmap.pop(cp, None)
+                orig_cmap.pop(cp, None)
+                if cp != 0x06CC:
+                    for t in self.font["cmap"].tables:
+                        if t.isUnicode():
+                            t.cmap.pop(cp, None)
+            self.report.warnings.append(
+                "ی: the font's own ی had the two dots of ي at the end of words – rebuilt dotless")
         for r in RECIPES:
             cp, ch = r["cp"], chr(r["cp"])
             if self.opt.only and cp not in self.opt.only:
@@ -778,6 +827,10 @@ class Converter:
             if cp in self.cmap:
                 self.report.letters.append(LetterReport(ch, cp, "exists"))
                 continue
+            if cp in repaired and 0x064A in orig_cmap:
+                # the font's ی behaves like its ي: rebuild every form from ي
+                # (its own joining behaviour), only the dots below are removed
+                r = dict(r, template=0x064A, sources={})
             start = len(self.new)
             forms = r.get("forms", ALL_FORMS)
             sources = r.get("sources", {})
@@ -840,7 +893,8 @@ class Converter:
             self.letter_forms[cp] = got
             self.report.letters.append(LetterReport(
                 ch, cp, "added", glyphs=[n for n, *_ in self.new[start:]],
-                notes=self._notes.get(cp, [])))
+                notes=(["repaired: dots below removed"] if cp in repaired else [])
+                + self._notes.get(cp, [])))
 
         self._digits()
         if self.opt.latin:
@@ -866,6 +920,7 @@ class Converter:
             set_one_to_one(st, base, form)
         self._legacy_presentation_forms()
         self._kurdish_heh()
+        self._kurdish_yeh()
         self._fix_vmetrics()
         if self.variable:
             self._add_variations()
@@ -1106,6 +1161,22 @@ class Converter:
                 "ه is drawn as ھ for " + ("ALL text (Arabic too!)" if mode == "always"
                                            else "Kurdish-tagged text (lang=ckb); Arabic unchanged"))
 
+    def _kurdish_yeh(self):
+        """Text typed with the Arabic ي (U+064A) – common on Arabic keyboards –
+        shows the Kurdish ی shapes (no dots at the end of a word)."""
+        mode = self.opt.arabic_yeh
+        if mode == "off" or 0x064A not in self.cmap or 0x06CC not in self.cmap:
+            return
+        if self.is_decomposed(0x064A):
+            return
+        ya, kya = self.cmap[0x064A], self.cmap[0x06CC]
+        if ya == kya:
+            return
+        if add_language_substitution(self.font, {ya: kya}, everywhere=(mode == "always")):
+            self.report.warnings.append(
+                "ي is drawn as ی for " + ("ALL text (Arabic too!)" if mode == "always"
+                                           else "Kurdish-tagged text (lang=ckb); Arabic unchanged"))
+
     def _fix_vmetrics(self):
         if not self.opt.fix_vmetrics or "OS/2" not in self.font:
             return
@@ -1126,6 +1197,12 @@ class Converter:
         name = self.font["name"]
         old_fam = name.getBestFamilyName() or "Font"
         new_fam = self.opt.family_name or f"{old_fam} {self.opt.suffix}".strip()
+        rf = self.opt.replace_family
+        full_fam = new_fam
+        if self.opt.family_name and rf and old_fam.startswith(rf) and old_fam != rf:
+            # "Tajawal Medium" -> "Pescheng 01 Medium" (keep the style part)
+            full_fam = self.opt.family_name + old_fam[len(rf):]
+            old_fam = rf
         old_ps = name.getDebugName(6) or old_fam.replace(" ", "")
         old_ps_fam = old_ps.split("-")[0]
         new_ps_fam = re.sub(r"[^A-Za-z0-9]", "", new_fam) or "KurdishFont"
@@ -1159,7 +1236,7 @@ class Converter:
                 v = getattr(top, attr, None)
                 if v:
                     setattr(top, attr, v.replace(old_fam, new_fam))
-        self.report.family = new_fam
+        self.report.family = full_fam
 
     def save(self, out_path: str):
         if self.opt.rename:

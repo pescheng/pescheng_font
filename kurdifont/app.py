@@ -17,7 +17,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .legacy import convert_docx
+from . import naming
 from .webapi import convert_api
+
+_NAMES_LOCK = threading.Lock()
 
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 
@@ -63,8 +66,12 @@ class Handler(BaseHTTPRequestHandler):
                     donor = os.path.join(work, "donor.ttf")
                     with open(donor, "wb") as f:
                         f.write(base64.b64decode(data["donor"]))
-                r = convert_api(data["opts"], src, data["name"], donor,
-                                os.path.join(work, "out"), selftest=True)
+                with _NAMES_LOCK:      # Pescheng numbering lives in the user's settings
+                    data["opts"]["numbering"] = naming.load_store()
+                    r = convert_api(data["opts"], src, data["name"], donor,
+                                    os.path.join(work, "out"), selftest=True)
+                    if "error" not in r:
+                        naming.save_store(r["numbering"])
                 if "error" in r:
                     out = {"error": r["error"]}
                 else:
@@ -75,6 +82,11 @@ class Handler(BaseHTTPRequestHandler):
                         else:
                             files[k] = base64.b64encode(open(p, "rb").read()).decode()
                     out = {"r": r, "files": files}
+            elif self.path == "/api/names":
+                with _NAMES_LOCK:
+                    if data.get("reset"):
+                        naming.save_store({})
+                    out = {"numbering": naming.load_store()}
             elif self.path == "/api/docx":
                 src, dst = os.path.join(work, "in.docx"), os.path.join(work, "out.docx")
                 with open(src, "wb") as f:

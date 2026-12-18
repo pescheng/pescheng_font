@@ -428,14 +428,27 @@ def add_language_substitution(font, mapping: Dict[str, str], lang="KUR ",
     lk.SubTable, lk.SubTableCount = [st], 1
     t.LookupList.Lookup.append(lk)
     t.LookupList.LookupCount = len(t.LookupList.Lookup)
-    feat = ot.Feature()
-    feat.FeatureParams = None
-    feat.LookupListIndex = [len(t.LookupList.Lookup) - 1]
-    feat.LookupCount = 1
-    fr = ot.FeatureRecord()
-    fr.FeatureTag, fr.Feature = "locl", feat
-    t.FeatureList.FeatureRecord.append(fr)
-    fi = len(t.FeatureList.FeatureRecord) - 1
+    new_lookup = len(t.LookupList.Lookup) - 1
+    made = {}            # old locl feature index (or None) -> new feature index
+
+    def locl_for(old):
+        """A locl feature = the langsys' own locl lookups + ours. HarfBuzz and
+        other engines use only ONE feature per tag in a language system, so ours
+        must be merged into it rather than added beside it."""
+        if old in made:
+            return made[old]
+        feat = ot.Feature()
+        feat.FeatureParams = None
+        lookups = list(t.FeatureList.FeatureRecord[old].Feature.LookupListIndex) if old is not None else []
+        feat.LookupListIndex = sorted(set(lookups + [new_lookup]))
+        feat.LookupCount = len(feat.LookupListIndex)
+        fr = ot.FeatureRecord()
+        fr.FeatureTag, fr.Feature = "locl", feat
+        t.FeatureList.FeatureRecord.append(fr)
+        t.FeatureList.FeatureCount = len(t.FeatureList.FeatureRecord)
+        made[old] = len(t.FeatureList.FeatureRecord) - 1
+        return made[old]
+
     done = False
     for sr in t.ScriptList.ScriptRecord:
         if sr.ScriptTag != script:
@@ -457,9 +470,14 @@ def add_language_substitution(font, mapping: Dict[str, str], lang="KUR ",
                 s.LangSysCount = len(s.LangSysRecord)
             targets = [rec.LangSys]
         for ls in targets:
-            if ls is not None:
-                ls.FeatureIndex.append(fi)
-                ls.FeatureCount = len(ls.FeatureIndex)
-                done = True
+            if ls is None:
+                continue
+            old = next((i for i in ls.FeatureIndex
+                        if t.FeatureList.FeatureRecord[i].FeatureTag == "locl"), None)
+            fi = locl_for(old)
+            ls.FeatureIndex = [i for i in ls.FeatureIndex
+                               if t.FeatureList.FeatureRecord[i].FeatureTag != "locl"] + [fi]
+            ls.FeatureCount = len(ls.FeatureIndex)
+            done = True
     _sort_features(t)
     return done

@@ -64,6 +64,10 @@ def main(argv=None) -> int:
     p.add_argument("--only", help="only these letters, e.g. \"ڕڵۆێ\"")
     p.add_argument("--kurdish-heh", choices=["locl", "always", "off"], default="locl",
                    help="draw ه as ھ in Kurdish text: locl = only text tagged Kurdish (default)")
+    p.add_argument("--arabic-yeh", choices=["locl", "always", "off"], default="locl",
+                   help="draw Arabic ي as Kurdish ی (no dots at word end): locl = Kurdish-tagged text (default)")
+    p.add_argument("--naming", choices=["pescheng", "suffix"], default="pescheng",
+                   help="pescheng (default): Pescheng 01, 02, … in order; suffix: '<family> Kurdish'")
     p.add_argument("--no-latin", action="store_true", help="do not add Kurmanji Latin ç ê î ş û")
     p.add_argument("--allow-restricted", action="store_true",
                    help="convert even if the font's licence flags forbid it (only for your own fonts)")
@@ -102,7 +106,7 @@ def main(argv=None) -> int:
                   only={ord(c) for c in a.only} if a.only else None,
                   legacy_forms=not a.no_legacy_forms, fix_vmetrics=not a.no_vmetrics_fix,
                   v_scale=a.v_scale, v_gap=a.v_gap, rename=not a.keep_names,
-                  kurdish_heh=a.kurdish_heh, latin=not a.no_latin,
+                  kurdish_heh=a.kurdish_heh, arabic_yeh=a.arabic_yeh, latin=not a.no_latin,
                   allow_restricted=a.allow_restricted,
                   donor=a.donor, donor_letters=a.donor_letters, keep_variable=not a.static,
                   legacy=a.legacy)
@@ -115,8 +119,23 @@ def main(argv=None) -> int:
                 os.makedirs(a.output, exist_ok=True)
             dst = output_path(src, a.output, a.suffix)
         print(f"\n▶ {src}")
+        fopt = opt
+        if a.naming == "pescheng" and not a.family_name and not a.keep_names:
+            from dataclasses import replace
+            from fontTools.ttLib import TTFont
+            from . import naming
+            store = naming.load_store()
+            base = naming.base_family(TTFont(src, lazy=True))
+            num = naming.assign(store, base)
+            naming.save_store(store)
+            fopt = replace(opt, family_name=naming.family_name(num), replace_family=base)
+            if not (len(files) == 1 and a.output and not os.path.isdir(a.output)):
+                style = os.path.splitext(os.path.basename(src))[0].split("[")[0]
+                style = style.split("-", 1)[1] if "-" in style else "Regular"
+                dst = os.path.join(os.path.dirname(dst), f"Pescheng{num:02d}-{style}"
+                                   + os.path.splitext(dst)[1])
         try:
-            rep = convert(src, dst, opt, log=lambda m: print("  " + m))
+            rep = convert(src, dst, fopt, log=lambda m: print("  " + m))
         except ConversionError as e:
             print(f"  ✘ {e}")
             failed += 1
@@ -132,7 +151,8 @@ def main(argv=None) -> int:
                 print(f"  web → {f}")
         if not a.no_verify:
             from .verify import verify
-            problems = verify(src, dst, opt.instance, legacy=bool(opt.legacy))
+            problems = verify(src, dst, opt.instance, legacy=bool(opt.legacy),
+                              arabic_check="always" not in (opt.kurdish_heh, opt.arabic_yeh))
             print("  self-test: " + ("OK ✔" if not problems else "\n    ".join([""] + problems)))
         if a.specimen:
             from .specimen import write_specimen

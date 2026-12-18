@@ -43,7 +43,8 @@ def _glyph_at(shaped, cluster):
     return None
 
 
-def verify(original: str, converted: str, instance=None, legacy=False) -> List[str]:
+def verify(original: str, converted: str, instance=None, legacy=False,
+           arabic_check=True) -> List[str]:
     """Return a list of problems (empty list = all good)."""
     try:
         import uharfbuzz  # noqa: F401
@@ -76,7 +77,7 @@ def verify(original: str, converted: str, instance=None, legacy=False) -> List[s
         if fin == 0:                    # None = merged into a ligature (fine)
             problems.append(f"{ch}: final form missing")
     # Arabic text must be exactly as before
-    for s in ([] if legacy else ARABIC_SAMPLES):
+    for s in ([] if legacy or not arabic_check else ARABIC_SAMPLES):
         before = old(s, "ar")
         if any(g[0] == 0 for g in before):
             continue        # text the original font could not show anyway
